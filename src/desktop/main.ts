@@ -137,6 +137,11 @@ async function createWindow() {
     } catch(error) { candidate.stop();if ((error as Error).message?.includes('ENOENT')) return null;throw error; }
     finally {importing=undefined;}
   },true);
+  register('types-index',async()=>current?.request('types-index'));
+  register('types-save',async(state:ProjectState,changes:unknown[])=>{
+    if(!current)throw Error('Otwórz misję');
+    return current.request('types-save',state,changes);
+  },true);
   register('refresh',async (state: ProjectState) => {
     if (!current) throw new Error('Najpierw otwórz misję lub projekt.');
     let input = missionInput;

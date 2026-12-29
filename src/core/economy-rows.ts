@@ -64,7 +64,7 @@ function removeFamilyBudgetRules(report: MissionReport,set: EconomySet,names: Se
     return [...(remaining.length ? [{ ...rule,selector: { ids: remaining } }] : []),...(Object.keys(other).length ? [{ ...rule,id: crypto.randomUUID(),changes: other }] : [])];
   });
 }
-export function configureRowPool(report: MissionReport,set: EconomySet,row: EconomyRow,changes: Partial<Pick<VariantPool,'nominal'|'min'|'policy'|'selected'|'spawnBase'|'protectBudget'>>): EconomySet {
+export function configureRowPool(report: MissionReport,set: EconomySet,row: EconomyRow,changes: Partial<Pick<VariantPool,'nominal'|'min'|'policy'|'selected'|'spawnBase'|'protectBudget'|'cycleId'|'weightedDraw'|'individual'>>): EconomySet {
   if (!row.family || !rowFieldEditable(row,'nominal') || !rowFieldEditable(row,'min') || new Set(row.types.map(t => t.name.toLowerCase())).size!==row.types.length) throw new Error(`${row.name}: wspólny budżet wymaga jednoznacznych, edytowalnych nominal/min wszystkich wariantów.`);
   const existing = rowPool(row,set),current = rowValues(row,set);
   const pool: VariantPool = { id: crypto.randomUUID(),name: row.name,familyId: row.family.id,members: row.types.map(t => t.name),autoInclude: false,policy: 'random-split',cycleId: crypto.randomUUID(),nominal: current.nominal!,min: current.min!,...existing,protectBudget: existing ? existing.protectBudget!==false : false,...changes };

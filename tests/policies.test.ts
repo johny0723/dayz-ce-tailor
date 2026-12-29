@@ -55,3 +55,34 @@ test('recognized cargo/attachment/dispatch substitutions preserve chances, comme
   assert.ok(files.get('mapgroupproto.xml')!.toString().includes('proxy type="New"'));
   assert.deepEqual(files.get('mod.json'),snapshot.files.get('mod.json')); assert.deepEqual(files.get('db/types.xml'),snapshot.files.get('db/types.xml'));
 });
+
+test('proporcjonalne losowanie zachowuje oba budżety i jest powtarzalne dla jednego cyklu',()=>{
+  const draw:VariantPool={...pool,policy:'random-split',weightedDraw:true};
+  const fingerprints=new Set<string>();
+  for(let n=0;n<65;n++){
+    const cycle={...draw,nominal:27,min:13,cycleId:'test-'+n};
+    const values=poolAllocations(cycle);
+    assert.deepEqual(poolAllocations(cycle),values);
+    const rows=Object.values(values);
+    assert.ok(rows.every(v=>Number.isSafeInteger(v.nominal)&&v.min>=0&&v.min<=v.nominal));
+    assert.equal(rows.reduce((a,b)=>a+b.nominal,0),27);
+    assert.equal(rows.reduce((a,b)=>a+b.min,0),13);
+    fingerprints.add(JSON.stringify(draw.members.map(name=>values[name])));
+  }
+  assert.ok(fingerprints.size>1);
+});
+
+test('stały podział uwzględnia indywidualny budżet i sprawdza jego granice',()=>{
+  const [a,b,c]=pool.members;
+  const custom:VariantPool={...pool,policy:'split',nominal:17,min:9,individual:[{name:a,nominal:5,min:3}]};
+  const values=poolAllocations(custom);
+  assert.deepEqual(values[a],{nominal:5,min:3});
+  assert.deepEqual(values[b],{nominal:6,min:3});
+  assert.deepEqual(values[c],{nominal:6,min:3});
+  assert.throws(()=>poolAllocations({...custom,nominal:4,min:2}));
+  assert.throws(()=>poolAllocations({...custom,min:2}));
+  const masked=poolAllocations(custom,[c]);
+  assert.deepEqual(masked[c],{nominal:0,min:0});
+  assert.deepEqual(masked[b],{nominal:12,min:6});
+  assert.deepEqual(masked[a],values[a]);
+});

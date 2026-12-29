@@ -66,8 +66,11 @@ export interface SetRule {
   selector: { ids?: string[]; category?: string; usage?: string; value?: string; tag?: string; source?: string };
   changes: Partial<Record<NumericField, number>>;
 }
-export interface VariantFamily { id: string; name: string; members: string[]; excluded: string[]; evidence: 'manual' | 'name' | 'catalog'; matchKey?: string; discoverNew: boolean }
-export interface VariantPool { id: string; name: string; familyId: string; members: string[]; autoInclude: boolean; policy: 'fixed' | 'split' | 'random-split' | 'rotation'; selected?: string; cycleId: string; nominal: number; min: number; spawnBase?: string; protectBudget?: boolean }
+export interface VariantFamily { id: string; name: string; members: string[]; excluded: string[]; detached?: string[]; evidence: 'manual' | 'name' | 'catalog'; matchKey?: string; discoverNew: boolean }
+export interface VariantPool { id: string; name: string; familyId: string; members: string[]; autoInclude: boolean; policy: 'fixed' | 'split' | 'random-split' | 'rotation'; selected?: string; cycleId: string; nominal: number; min: number; spawnBase?: string; protectBudget?: boolean;
+  weightedDraw?: boolean;
+  individual?: Array<{name:string;nominal:number;min:number}>;
+}
 export interface ClassSubstitution { id: string; from: string; to: string; routes: Reference['route'][] }
 export interface EconomySet { id: string; name: string; snapshot: string; rules: SetRule[]; pools?: VariantPool[]; substitutions?: ClassSubstitution[]; excludedSuffixes?: string[] }
 export interface ScheduleWindow {
@@ -87,6 +90,8 @@ export interface AtlasBridge {
   openReleases(): Promise<void>;
   projectLocation(): Promise<{ project?: string; mission?: string }>;
   restoreProject(): Promise<ProjectView | null>;
+  typesIndex():Promise<ReturnType<typeof import('./types-editor').typesIndex>>;
+  saveTypes(state:ProjectState,changes:import('./types-editor').Change[]):Promise<ProjectView>;
   refreshMission(state: ProjectState): Promise<(ProjectView & { summary: import('./refresh').RefreshSummary }) | null>;
   importMission(zip?: boolean): Promise<ProjectView | null>;
   openProject(archive?: boolean): Promise<ProjectView | null>;

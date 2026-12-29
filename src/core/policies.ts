@@ -37,10 +37,42 @@ export function poolAllocations(pool: VariantPool, excludedSuffixes: string[] = 
     const active = poolAllocations({ ...pool,members });
     return Object.fromEntries(pool.members.map(name => [name,active[name] ?? { nominal: 0,min: 0 }]));
   }
+  if(pool.individual?.length){
+    const pinned=new Map<string,{nominal:number;min:number}>();
+    let nominal=pool.nominal,min=pool.min;
+    for(const entry of pool.individual){
+      if(!pool.members.includes(entry.name))continue;
+      if(pinned.has(entry.name)||!Number.isSafeInteger(entry.nominal)||!Number.isSafeInteger(entry.min)||entry.min<0||entry.min>entry.nominal)
+        throw Error('Sprawdź wyjątek '+entry.name+' w rodzinie '+pool.name);
+      pinned.set(entry.name,{nominal:entry.nominal,min:entry.min});
+      nominal-=entry.nominal;
+      min-=entry.min;
+    }
+    const rest=pool.members.filter(n=>!pinned.has(n));
+    if(min<0||nominal<min||(!rest.length&&nominal!==0))
+      throw Error('Budżet rodziny '+pool.name+' nie wystarcza na indywidualne wartości. Zmień budżet lub usuń wyjątek.');
+    const shared=rest.length?poolAllocations({...pool,nominal,min,members:rest,individual:undefined}):{};
+    return {...shared,...Object.fromEntries(pinned)};
+  }
   const chosen = pool.policy === 'fixed' ? pool.selected : pool.policy === 'rotation' ? rotationVariant(pool.members,pool.id + ':' + pool.cycleId) : undefined;
   const split = pool.policy==='split' || pool.policy==='random-split';
   if (!split && (!chosen || !pool.members.includes(chosen))) throw new Error(`Pula ${pool.name} nie ma wybranego wariantu.`);
   const order = pool.policy==='random-split' ? randomVariantOrder(pool.members,pool.id+':'+pool.cycleId) : [...pool.members].sort();
+  // Divide both totals on the same cumulative weights, keeping min <= nominal in each class.
+  if(pool.policy==='random-split'&&pool.weightedDraw){
+    const weights=randomVariantOrder(order.map((_,i)=>String(i+1)),pool.cycleId+':weights').map(Number);
+    const total=weights.reduce((sum,n)=>sum+n,0);
+    let used=0,previousMin=0,previousExtra=0;
+    return Object.fromEntries(order.map((name,i)=>{
+      used+=weights[i];
+      const share=(n:number)=>Number(BigInt(n)*BigInt(used)/BigInt(total));
+      const nextMin=share(pool.min),nextExtra=share(pool.nominal-pool.min);
+      const min=nextMin-previousMin,nominal=min+nextExtra-previousExtra;
+      previousMin=nextMin;
+      previousExtra=nextExtra;
+      return [name,{nominal,min}];
+    }));
+  }
   return Object.fromEntries(order.map((name,index) => [name,{ nominal: split ? Math.floor(pool.nominal/order.length)+Number(index<pool.nominal%order.length) : name===chosen ? pool.nominal : 0,min: split ? Math.floor(pool.min/order.length)+Number(index<pool.min%order.length) : name===chosen ? pool.min : 0 }]));
 }
 export interface FamilySuggestion { key: string; name: string; members: string[]; evidence: 'name' | 'catalog'; confirmed: false }
@@ -60,7 +92,7 @@ export function reconcileFamilies(state: ProjectState, report: MissionReport): P
   const suggestions = familySuggestions(report);
   const families = state.families?.map(family => {
     const additions = family.discoverNew ? suggestions.find(g => g.key === family.matchKey)?.members ?? [] : [];
-    return { ...family,members: [...new Set([...family.members,...additions])].filter(name => !family.excluded.some(excluded => excluded.toLowerCase()===name.toLowerCase())) };
+    return { ...family,members: [...new Set([...family.members,...additions.filter(n=>!family.detached?.includes(n))])].filter(name => !family.excluded.some(excluded => excluded.toLowerCase()===name.toLowerCase())) };
   });
   const types = new Set(report.types.map(t => t.name));
   return { ...state,...(families ? { families } : {}),sets: state.sets.map(set => ({ ...set,excludedSuffixes: state.excludedSuffixes ?? set.excludedSuffixes,pools: set.pools?.map(pool => {
@@ -72,7 +104,7 @@ export function reconcileFamilies(state: ProjectState, report: MissionReport): P
 export function validateFamilies(families: VariantFamily[]): void {
   const ids = new Set<string>();
   for (const family of families) {
-    if (!family || typeof family.id !== 'string' || ids.has(family.id) || typeof family.name !== 'string' || !family.name.trim() || !Array.isArray(family.members) || !Array.isArray(family.excluded) || ![...family.members,...family.excluded].every(name => typeof name === 'string' && /^[A-Za-z0-9_]+$/.test(name)) || typeof family.discoverNew !== 'boolean') throw new Error('Nieprawidłowa rodzina wariantów.');
+    if (!family || typeof family.id !== 'string' || ids.has(family.id) || typeof family.name !== 'string' || !family.name.trim() || !Array.isArray(family.members) || !Array.isArray(family.excluded) || (family.detached!==undefined&&!Array.isArray(family.detached)) || ![...family.members,...family.excluded,...(family.detached??[])].every(name => typeof name === 'string' && /^[A-Za-z0-9_]+$/.test(name)) || typeof family.discoverNew !== 'boolean') throw new Error('Nieprawidłowa rodzina wariantów.');
     ids.add(family.id);
   }
 }

@@ -1,0 +1,265 @@
+.xml,.xml fieldset{border:0;padding:0;margin:0;min-width:0}
+.xml{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;position:relative}
+.xmlbar,.xmltools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.xml button,.xml input,.xml select{padding:5px 8px;min-height:30px;font-size:13px}
+.xml button[aria-pressed=true],.xml summary:hover{color:var(--data)}
+.xmltools{overflow:auto;max-height:30vh;background:var(--surface);padding:10px;border-radius:8px}
+.xmltools input[type=number]{width:75px}
+.xmlbody{display:flex;min-height:0;flex:1;gap:10px}
+.xmlgrid{overflow:auto;height:100%;flex:1;min-width:0;border:1px solid var(--border);border-radius:8px}
+.xmlrow{display:flex;cursor:pointer;background:var(--ground)}
+.xmlrow:hover,.xmlrow.focus{background:var(--selected)}
+.xmlrow>div{background:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;line-height:20px;height:38px;border-bottom:1px solid var(--border);padding:0 9px;font-variant-numeric:tabular-nums}
+.xmlrow button{background:transparent;border:0;padding:0;color:var(--data)}
+.xml input[type=checkbox]{min-height:0;vertical-align:middle;margin-right:8px}
+.xml aside{overflow:auto;max-width:60%;padding:14px;background:var(--surface);border-radius:8px;overflow-wrap:anywhere}
+.xml aside label{display:flex;align-items:center;justify-content:space-between;margin:5px 0}
+.xml aside input[type=number]{width:100px}
+.xml summary{padding:9px 0;cursor:pointer;color:var(--data)}
+.xml small,.xml aside p{color:var(--muted);overflow-wrap:anywhere;display:block}
+.xml aside button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.xml [role=status]{color:var(--negative)}
+.xmlbar>input:first-child{flex:1;min-width:130px}
+.xml input[type=range]{width:90px;float:right}
+
+
+
+
+
+
+.xml{container:types / inline-size;min-height:300px}
+.xmlbody{position:relative;min-height:230px}
+.xmlheading{display:flex;align-items:center;gap:10px;position:sticky;top:-14px;background:var(--surface);padding:10px 0;z-index:2;border-bottom:1px solid var(--border)}
+.xml aside{flex-shrink:0;max-width:calc(100% - 510px)}
+.xmlgrid{overscroll-behavior:contain}
+.xmlrow>div{background-color:var(--ground)}
+.xmlrow:hover>div,.xmlrow.focus>div{background:var(--selected)}
+.xmlrow:focus-visible{outline:2px solid var(--data);outline-offset:-2px}
+.xmlbar input,.xmlbar select,.xmltools input,.xmltools select{max-width:100%;min-width:0}
+.xmlbar small{margin-right:auto}
+.xmltools{max-height:min(230px,26vh)}
+.xml aside details{border-bottom:1px solid var(--border);padding-bottom:6px}
+.xml aside details details{border-bottom:0}
+.xml aside small{padding:7px 0}
+.xml aside fieldset>details>summary{font-weight:600}
+@container types (max-width:1050px){
+ .xmlbody[data-detail=true] .xmlgrid{visibility:hidden}
+ .xmlbody aside{position:absolute;inset:0;width:100%!important;max-width:100%;z-index:5}
+ .panel-width{display:none}
+ .xmlbar{gap:5px}
+ .xmlbar button{padding-inline:7px}
+}
+@container types (max-width:700px){
+ .xmlbar>input:first-child{flex-basis:100%}
+}
+@media(max-height:740px){.rotation-main:has(.xml){padding-block:10px}}
+@media (max-width:950px) and (max-height:740px){
+ 
+ .xmlbar>input:first-child{min-width:175px}
+ .xmlbar small{flex:1}
+}
+.xml .xmlbody aside{min-width:0}
+.xml .xmlbody aside fieldset{margin-inline:0;min-width:0}
+.xml .xmlbody aside fieldset>details{min-width:0}
+.xml aside button[aria-pressed=true]{border-color:var(--data)}
+.xml aside .xmlheading{background-color:var(--surface)}
+.xmlbar button[aria-expanded=true]{background:var(--selected);border-color:var(--data)}
+.xml>small{max-height:48px;overflow:auto}
+.xml .xmltools{flex-shrink:1;min-height:45px}
+.xmlrow>div:first-child span{font-weight:500}
+.xmlrow span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.xmlbar select{max-width:260px}
+.xmlrow button{min-width:0}
+
+.xml-clear{align-self:flex-start}
+.xml aside fieldset[disabled]{opacity:.7}
+.xml .xmlbar input:focus-visible,.xml aside :focus-visible{outline:2px solid var(--data);outline-offset:1px}
+.xml .xmltools>div{max-width:100%;overflow-wrap:anywhere}
+.xml .xmltools p{margin:2px 0;overflow-wrap:anywhere;flex-basis:100%}
+.xml .xmltools>button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.xml aside input[type=checkbox]{flex-shrink:0}
+
+.xml .rotation-settings{border-top:1px solid var(--border);padding-block:12px}
+.xml .rotation-settings fieldset{display:block;min-width:0}
+.xml .rotation-settings .variant-list{overflow:auto;max-height:40vh}
+.xml .rotation-settings label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-block:6px}
+.xml .rotation-settings table label{justify-content:flex-start}
+.xml .rotation-settings table{width:100%}
+.xml .rotation-settings .count-input{width:88px}
+.xml .rotation-settings summary{font-weight:600}
+.xml .rotation-settings p{line-height:1.45}
+.xml aside details>button{max-width:100%;overflow-wrap:anywhere}
+
+.xml aside .panel-size{font-size:12px;margin:6px 0}
+.xml aside .panel-size input{width:100%;float:none}
+.xml aside .rotation-settings .variant-list{max-height:42vh;overflow:auto}
+@container types (max-width:1050px){
+  .xml aside .panel-size{display:none}
+}
+
+.xml .xmltools[data-tool="Kolumny"]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));align-content:start;gap:0 20px}
+.xmltools[data-tool="Kolumny"]>select{grid-column:1/-1;margin-bottom:6px;justify-self:start}
+.xml .xmltools[data-tool="Kolumny"]>div{display:grid;grid-template-columns:minmax(0,1fr) 68px 32px 80px;gap:4px;align-items:center;padding:4px 0;border-top:1px solid var(--border)}
+.xmltools[data-tool="Kolumny"] label{display:flex;align-items:center;gap:3px}
+.xmltools[data-tool="Kolumny"] button{min-width:0;padding:4px}
+.xmltools[data-tool="Kolumny"] button[aria-pressed=true]{color:var(--data);border-color:var(--data)}
+.xml .xmltools[data-tool="Filtry"] label{display:grid;gap:3px;flex:1 1 124px;font-size:12px}
+.xml .xmltools[data-tool="Filtry"] label input{width:100%}
+.xml .xmltools[data-tool="Filtry"]{align-items:flex-end}
+.xml .xmlbody aside{container:inspector / inline-size}
+.xml .new-type,.xml .new-type label{display:grid;gap:6px;justify-content:stretch;min-width:0}
+.xml .new-type input,.xml .new-type select{width:100%;min-width:0}
+.xml .xmlbody aside .type-control{min-width:0;text-align:left}
+.xml .xmlbody aside .number-field{display:grid;grid-template-columns:minmax(80px,1fr) minmax(146px,1.35fr);gap:6px;align-items:center;margin:4px 0;font-size:13px}
+.xml .xmlbody aside .value-unit{display:flex;gap:4px;align-items:center;min-width:0}
+.xml .xmlbody aside .value-unit input{width:min(100%,108px);min-width:0;text-align:left;flex:0 1 108px;font-variant-numeric:tabular-nums}
+.xml .xmlbody aside .value-unit select{width:60px;flex:none}
+.xml .xmlbody aside .type-control label{display:flex;align-items:center;justify-content:flex-start;gap:6px;font-size:13px;margin:1px 0;cursor:pointer}
+.xml .xmlbody aside .type-control input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--data)}
+.xml .xmlbody aside .flag-field small{display:inline;padding:0 0 0 4px;font-size:11px}
+.xml .xmlbody aside .limiter{padding-bottom:2px}
+.xml .xmlbody aside .limiter input:not([type=checkbox]){width:100%;min-width:0}
+.xml .xmlbody aside .limiter[open]{max-height:210px;overflow:auto}
+.xml .xmlbody aside .limiter summary{padding:5px 0;overflow-wrap:anywhere}
+.xml .xmlbody aside details>summary{font-size:13px}
+.xml .xmlbody aside fieldset{display:grid;grid-template-columns:1fr;gap:0}
+@container inspector (min-width:545px){
+ .xml .xmlbody aside fieldset{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
+}
+@container types (max-width:1050px){
+}
+@container types (max-width:450px){
+ .xml .xmltools[data-tool="Kolumny"]>div{grid-template-columns:minmax(0,1fr) 60px 30px 66px}
+}
+.schedule-host:not([hidden]){display:contents}
+.schedule-host .test-plan{font-size:13px;overflow-wrap:anywhere}
+.schedule-host .test-plan summary,.rotation-dialog details>summary{cursor:pointer;color:var(--data);padding-block:7px}
+.rotation-dialog details{min-width:0}
+.rotation-dialog .proposal-filters{margin-bottom:4px}
+@media(max-width:1100px){
+ .rotation-main:has(.xml){padding:8px 12px}
+ .xml .xmlbar{gap:4px}
+ .xml .xmlbar button{padding:4px 7px}
+ .xml .xmlbar>input:first-child{min-width:164px}
+ .xml .xmlbar small{margin-right:0}
+}
+
+.xml .xmlbody aside .type-control label{flex-direction:row;flex-wrap:nowrap;text-align:left;line-height:1.35;min-height:26px}
+.xml .xmlbody aside .type-control label span{width:auto;min-width:0;display:block}
+.xml .xmlbody aside .type-control label input[type=checkbox]{flex:0 0 16px;min-height:16px}
+.xml .xmlbody aside fieldset .type-control{margin-block:0}
+.xml .xmlbody aside .type-control label small{font-weight:400}
+.xml .xmlbody aside .type-control summary{list-style-position:inside}
+.xml .xmlbody aside .type-control .limiter label{overflow-wrap:anywhere;white-space:normal}
+.xml .xmlbody aside :is(p,small){font-size:12px}
+.xml .xmlbody aside .xmlheading{padding:6px 0}
+.xml .xmlbody aside .xmlheading strong{overflow-wrap:anywhere}
+.xml .xmlrow>div{flex:none}
+.xml .xmltools[data-tool="Kolumny"]>div:first-of-type label{grid-column:1}
+.xml .xmltools[data-tool="Kolumny"] input[type=number]{width:100%;padding-inline:4px}
+.xml .xmltools[data-tool="Kolumny"] label{overflow-wrap:anywhere;min-width:0}
+.rotation-main:has(.xml){padding-block:12px 8px}
+.rotation-main:has(.xml)>.feedback{margin-block:0 6px;padding:4px 10px}
+
+.xml .xmlbar>input[type=search]{min-width:160px}
+@media(min-width:1101px){
+ .rotation-app:has(.xml) .app-header{padding-block:13px}
+}
+@media(max-width:1100px){
+ .rotation-app:has(.xml) .main-tabs{margin-inline:12px}
+ .rotation-app:has(.xml) .main-tabs button{padding-block:8px}
+ .rotation-app:has(.xml) .app-header{padding:10px 12px}
+ .rotation-main:has(.xml){padding-block:8px}
+ .xml{gap:5px}
+}
+@media(max-width:740px){
+ 
+ .xml .xmlbody aside .type-control label{min-height:32px}
+}
+
+.rotation-app:has(.xml){height:100dvh;display:flex;flex-direction:column}
+.rotation-app:has(.xml)>.app-header,.rotation-app:has(.xml)>.main-tabs{flex:none}
+.rotation-app .rotation-main:has(.xml){display:flex;flex:1;min-height:0;flex-direction:column}
+.rotation-app .rotation-main:has(.xml)>.xml{min-height:min(310px,48vh);flex:1}
+.rotation-main .xml .xmlbody{min-height:155px}
+.rotation-main .xml .xmltools{flex:0 1 auto;max-height:min(31vh,275px)}
+.xml .xmlbody aside .number-field{justify-content:start;grid-template-columns:104px minmax(0,170px)}
+.xml .xmlbody aside .number-field>.value-unit{justify-content:flex-start}
+.xml .xmlbody aside .number-field input{padding:4px 7px}
+@media (max-width:740px){
+ .rotation-app:has(.xml){min-height:540px}
+ .xml .xmlbar button{font-size:12px}
+ .xml .xmlbar>input:first-child{min-width:145px}
+ .xml .xmlbody aside .number-field{grid-template-columns:90px minmax(0,1fr)}
+}
+
+.xml .filter-summary{display:flex;align-items:center;gap:8px;min-width:0}
+.xml .filter-summary small{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.xml .xmlbar:has(>select) label{display:flex;align-items:center;gap:4px}
+.xml .xmlbar input[type=checkbox]{flex-shrink:0}
+.xml .xmlbody .xmlheading{white-space:normal}
+.xml aside .new-type label{align-items:stretch}
+.xml .new-type select,.xml .new-type input{max-width:100%;width:100%}
+.xml .xmlbody aside .type-control .flag-field small{font-weight:400}
+.rotation-main .local-note[role=status]{padding:4px 8px;margin:0 0 4px;min-height:0;font-size:13px}
+.rotation-main .local-note[role=status] button{min-height:25px;padding:2px 6px}
+@media(min-width:741px) and (max-width:1100px){
+ .xml .xmltools[data-tool="Filtry"] label{flex:1 1 124px}
+ .xml .xmltools[data-tool="Filtry"] label input{min-height:28px}
+}
+
+.xml .xmlrow .flag-preview{margin:0;pointer-events:none;accent-color:var(--data)}
+.xml .xml-destination{max-width:100%;overflow:auto;line-height:1.35;overflow-wrap:anywhere}
+@container types (max-width:640px){
+ .xml .xml-history:disabled{display:none}
+ .xml .xmlbar>input[type=search]{flex:1 0 100%}
+ .xml .xmlbar button{font-size:12px;padding:3px 6px}
+ .xml .xmlbar .primary{margin-left:auto}
+ .xml .xmltools[data-tool="Kolumny"]>div{grid-template-columns:minmax(0,1fr) 58px 25px 64px}
+ .xml .xmltools[data-tool="Kolumny"]>div button{font-size:12px}
+}
+@media(max-width:500px){
+ .rotation-app .app-header .header-actions{gap:5px;flex-wrap:wrap}
+ .rotation-app .app-header .header-actions button,.rotation-app .app-header .project-menu summary{font-size:12px;padding-inline:6px;min-height:30px}
+ .rotation-app:has(.xml) .main-tabs{gap:14px}
+ .rotation-app:has(.xml) .main-tabs button{font-size:13px}
+}
+
+.xmlrow .identity-cell{gap:7px;min-width:0}
+.xml .xmlrow .identity-cell input[type=checkbox]{margin:0;flex:0 0 16px;width:16px;height:16px;accent-color:var(--data)}
+.xml .xmlrow .identity-cell span{flex:1;min-width:0;max-width:none;padding:0}
+.xml .xmlrow .identity-cell .family-name{flex:0 1 auto;color:var(--data);font-weight:600}
+.xml .xmlrow .variant-count{display:inline;white-space:nowrap;line-height:20px;flex:none;color:var(--data);font-size:12px}
+.xml .xmlrow .identity-cell:has(.family-name) .variant-count{margin-left:-3px}
+.xml .xmlrow button[aria-expanded] svg{stroke-width:2}
+.xml .xmlrow .disclosure{transform-origin:50% 50%}
+.xml .xmlrow .identity-cell .nested{font-weight:400;color:var(--muted)}
+.xml .xmlrow[data-kind=variant] .identity-cell{padding-left:36px}
+.xmlrow .change-dot{display:inline-block;width:5px;height:5px;vertical-align:middle;border-radius:50%;background:var(--data);margin:0 6px 2px 0}
+.xmlrow button,.xmlheading button,.xmltools button:has(>svg){display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.2}
+.xmlrow button:focus-visible{outline:2px solid var(--data);outline-offset:-2px}
+.xmlrow svg,.xmlheading svg,.xmltools button svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.xml .xmlrow .identity-cell button[aria-expanded]{width:26px;height:28px;min-height:0;flex:0 0 26px;margin:0 -4px 0 -3px;border-radius:4px}
+.xml .xmlrow .identity-cell button[aria-expanded]:hover{background:var(--surface)}
+.xmlrow [aria-expanded=true] .disclosure{transform:rotate(90deg)}
+.xmlrow .sort-down{transform:rotate(180deg)}
+.xmlrow[data-kind=header]>div button{font-size:12px;font-weight:500;min-height:30px}
+.xmlrow[data-kind=header]>div{cursor:default}
+.xml .xmlbody .resize-panel{position:absolute;inset-block:4px;width:10px;display:grid;place-items:center;touch-action:none;cursor:col-resize;z-index:4}
+.xml .resize-panel:before{content:"";height:42px;width:3px;border-radius:2px;background:var(--border)}
+.xml .resize-panel:is(:hover,:focus-visible):before{background:var(--data)}
+.xml .xmlbody aside .xmlheading{top:-14px}
+.xml details>summary{list-style:none;display:flex;align-items:center;gap:7px;line-height:1.35}
+.xml details>summary:before{content:"";width:8px;height:8px;flex:none;box-sizing:border-box;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin:0 4px 0 2px}
+.xml details[open]>summary:before{transform:translateY(-2px) rotate(45deg)}
+.xml .xmlbody aside .xmlheading button{display:inline-flex;align-items:center;gap:6px}
+.xml .xmlbody aside .xmlheading strong{line-height:20px}
+.xml .xmlbody aside .xmlheading{padding:7px 0}
+.xml .xmlbody aside .xmlheading+p{margin:8px 0}
+.xml .xmlbody aside p:empty{display:none}
+.xml .xmlbody aside .resize-panel{margin:0}
+.xml .xmlrow .identity-cell:has(button[aria-expanded]){gap:7px}
+.xml .xmlrow .identity-cell button[aria-expanded]:focus-visible{outline-offset:-1px}
+@container types (max-width:1050px){
+ .xml .xmlbody .resize-panel{display:none}
+}

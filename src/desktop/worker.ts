@@ -1,3 +1,5 @@
+import { typesIndex,type Change } from '../core/types-editor';
+import { saveTypes } from '../core/types-save';
 import { parentPort } from 'node:worker_threads';
 import { importMission } from '../core/importer';
 import { exportMission, initialState, openProject, saveProject } from '../core/project';
@@ -44,6 +46,13 @@ async function execute(op: string, args: unknown[],options:OperationOptions) {
     return { report: snapshot.report, state: result.state };
   }
   if (!snapshot) throw new Error('Najpierw zaimportuj misję lub otwórz projekt.');
+  if(op==='types-index')return typesIndex(snapshot);
+  if(op==='types-save'){
+    const updated=await saveTypes(snapshot,sourcePath,args[0] as ProjectState,args[1] as Change[]);
+    snapshot=updated.snapshot;
+    initializeArea();
+    return {report:snapshot.report,state:updated.state};
+  }
   if (op === 'refresh') {
     const input = args[0] as string;
     if (projectPath) await assertProjectLocation(input,projectPath);

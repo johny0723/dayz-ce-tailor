@@ -21,6 +21,9 @@ export async function refreshMission(previous: Snapshot,state: ProjectState,inpu
     options.signal?.throwIfAborted(); options.progress?.(progress); options.signal?.throwIfAborted();
   });
   operationProgress(options,'Uzgadnianie reguł ze zmienionymi źródłami',0,state.sets.length);
+  return {snapshot,state:reconcileMission(previous,state,snapshot,options),summary};
+}
+export function reconcileMission(previous:Snapshot,state:ProjectState,snapshot:Snapshot,options:OperationOptions={}){
   const oldTypes = new Map(previous.report.types.map(t=>[t.id,t]));
   const byName = new Map<string,TypeDefinition[]>();
   for (const type of snapshot.report.types) {
@@ -48,5 +51,5 @@ export async function refreshMission(previous: Snapshot,state: ProjectState,inpu
   if (conflicts.size) throw new Error('Nie wczytano zmian, aby zachować ustawienia projektu. Rozwiąż konflikty w plikach misji lub usuń nieaktualne reguły/pule:\n'+[...conflicts].slice(0,20).join('\n')+(conflicts.size>20 ? `\nPozostałe konflikty: ${conflicts.size-20}.` : ''));
   validateState(next,snapshot);
   operationProgress(options,'Uzgadnianie reguł ze zmienionymi źródłami',state.sets.length,state.sets.length);
-  return { snapshot,state: next,summary };
+  return next;
 }

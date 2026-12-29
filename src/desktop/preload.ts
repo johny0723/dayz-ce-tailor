@@ -5,6 +5,8 @@ const bridge: AtlasBridge = {
   openReleases: () => ipcRenderer.invoke('atlas:open-releases'),
   projectLocation: () => ipcRenderer.invoke('atlas:project-location'),
   restoreProject: () => ipcRenderer.invoke('atlas:restore-project'),
+  typesIndex:()=>ipcRenderer.invoke('atlas:types-index'),
+  saveTypes:(state,changes)=>ipcRenderer.invoke('atlas:types-save',state,changes),
   refreshMission: state => ipcRenderer.invoke('atlas:refresh',state),
   importMission: (zip = false) => ipcRenderer.invoke('atlas:import',zip),
   openProject: archive => ipcRenderer.invoke('atlas:open',archive),
