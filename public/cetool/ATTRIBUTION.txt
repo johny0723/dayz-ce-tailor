@@ -1,0 +1,13 @@
+CETool reference map images
+
+Copyright Bohemia Interactive a.s.
+Source: https://github.com/BohemiaInteractive/DayZ-Central-Economy/tree/7d5a0298ed1382d36e1d95c86f4b88b981961a5f/CETool
+Revision: 7d5a0298ed1382d36e1d95c86f4b88b981961a5f
+
+License: Arma and DayZ Public License Share Alike (ADPL-SA)
+https://www.bohemia.net/community/licenses/arma-and-dayz-public-license-share-alike-adpl-sa
+
+These map image adaptations (PNG to JPEG, same dimensions and orientation) are distributed under ADPL-SA.
+Attribution, noncommercial use, Arma and DayZ only, and share-alike conditions apply to these assets.
+Their license is separate from application code. Bohemia Interactive does not endorse CE Atlas.
+Original image and project checksums are recorded in resources/cetool/catalog.json.

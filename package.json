@@ -1,0 +1,77 @@
+{
+  "name": "dayz-ce-tailor",
+  "version": "0.2.9",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "description": "CE Tailor â€” DayZ Central Economy tailored to your server",
+  "author": "CE Tailor contributors",
+  "main": "dist/main/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "start": "electron .",
+    "test": "tsx --test tests/*.test.ts",
+    "test:desktop": "npm run build && electron scripts/smoke-rotation-workspace.cjs",
+    "check": "tsc --noEmit",
+    "analyze": "tsx src/cli.ts",
+    "verify:mission": "tsx scripts/verify-mission.ts",
+    "package:terrain": "tsx scripts/make-terrain-package.ts",
+    "verify:diag": "tsx scripts/verify-diag.ts",
+    "dist": "npm run build && electron-builder --win nsis --publish never",
+    "pack": "npm run build && electron-builder --dir",
+    "release": "node scripts/release.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.2.0",
+    "adm-zip": "^0.6.1",
+    "electron-updater": "^6.8.11",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "saxes": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.7",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  },
+  "overrides": {
+    "tar": "^8.1.8"
+  },
+  "build": {
+    "appId": "org.dayzce.tailor",
+    "productName": "CE Tailor",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "johny0723",
+      "repo": "dayz-ce-tailor"
+    },
+    "artifactName": "CE-Tailor-Setup-${version}.${ext}"
+  }
+}

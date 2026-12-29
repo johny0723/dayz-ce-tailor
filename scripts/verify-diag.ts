@@ -1,0 +1,30 @@
+import { readFile,writeFile,mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { importMission } from '../src/core/importer';
+import { rotate } from '../src/core/spatial';
+const [reference,input,output] = process.argv.slice(2);
+if (!reference || !input || !output) throw new Error('Użycie: tsx scripts/verify-diag.ts <ce-atlas-reference.json> <źródłowe-ce> <raport.json>');
+type Vec=[number,number,number];
+const vector=(value:unknown):Vec=>{
+  const values=Array.isArray(value)?value:typeof value==='string'?value.match(/[+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi)?.map(Number):undefined;
+  if (!values || values.length!==3 || !values.every(Number.isFinite)) throw new Error('Nierozpoznany wektor w referencji Diag.');return values as Vec;
+};
+const distance=(a:Vec,b:Vec)=>Math.hypot(...a.map((value,i)=>value-b[i]));
+const data=JSON.parse(await readFile(reference,'utf8'));
+if (!Array.isArray(data.Samples)||!data.Samples.length) throw new Error('Kolektor nie dostarczył próbek.');
+const snapshot=await importMission(input),tolerance=0.01;
+const samples=data.Samples.map((sample:any)=>{
+  const ce=vector(sample.CEPosition),position=vector(sample.ObjectPosition),orientation=vector(sample.Orientation),local=vector(sample.LocalPoint),world=vector(sample.WorldPoint);
+  const rotation:Vec=[orientation[2],orientation[1],orientation[0]];
+  const match=sample.Scope==='world-ce-group'?snapshot.report.groups.find(g=>g.name===sample.Name&&distance(g.pos,ce)<.01):undefined;
+  const rpy=match?.rotation??rotation;
+  const rotated=rotate(local,rpy),origin=sample.Scope==='world-ce-group'?ce:position;
+  const predicted=rotated.map((value,i)=>value+origin[i]) as Vec;
+  const objectPredicted=rotate(local,rotation).map((value,i)=>value+position[i]) as Vec;
+  return { scope:sample.Scope,name:sample.Name,local,ce,objectPosition:position,orientation,rpy,world,predicted,error:distance(world,predicted),objectOriginError:distance(world,objectPredicted),originDelta:distance(ce,position),matchedGroup:!!match };
+});
+const summarize=(scope:string)=>{const subset=samples.filter((s:any)=>s.scope===scope);return {count:subset.length,maxError:Math.max(0,...subset.map((s:any)=>s.error)),maxObjectOriginError:Math.max(0,...subset.map((s:any)=>s.objectOriginError)),passed:subset.length>0&&subset.every((s:any)=>s.error<=tolerance&&(scope!=='world-ce-group'||s.matchedGroup))};};
+const result={engineVersion:data.Version,world:data.WorldName,sourceSnapshot:snapshot.report.snapshot,referenceFile:reference,toleranceMeters:tolerance,spawnAnalyzeStarted:data.SpawnAnalyzeStarted,missing:data.Missing,synthetic:summarize('synthetic-transform'),worldGroups:summarize('world-ce-group'),samples};
+await mkdir(path.dirname(output),{recursive:true});await writeFile(output,JSON.stringify(result,null,2));
+console.log(JSON.stringify({...result,samples:undefined},null,2));
+if (!result.synthetic.passed||!result.worldGroups.passed||data.Missing?.length) process.exitCode=2;

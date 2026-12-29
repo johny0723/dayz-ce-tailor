@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+.artifacts/
+output/
+.playwright-cli/
+*.log
+.taste-skill/*
+!.taste-skill/direction.json

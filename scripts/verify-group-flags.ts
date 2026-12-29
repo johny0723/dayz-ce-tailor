@@ -1,0 +1,21 @@
+import { readFile,mkdir,writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { parseEngineMapGroups } from '../src/core/engine-reference';
+const [inputFile,mapFile,runLog,output] = process.argv.slice(2);
+if(!inputFile||!mapFile||!runLog||!output)throw new Error('Wskaż wejście próby, map_complete.csv, RPT próby i raport.');
+const input=JSON.parse(await readFile(inputFile,'utf8'));
+const groups=parseEngineMapGroups(await readFile(mapFile));
+const engineVersion=/\[CEAtlasContracts\] SpawnAnalyze=true version=([\d.]+)/.exec(await readFile(runLog,'utf8'))?.[1];
+if(!engineVersion)throw new Error('Brak wersji i znacznika kolektora w RPT.');
+const mask=(names:string[],dictionary:string[])=>names.reduce((value,name)=>{const index=dictionary.indexOf(name);if(index<0||index>=32)throw new Error('Nieznana flaga w próbie.');return (value|2**index)>>>0;},0);
+const records=input.records.map((record:{id:string;prototype:string;position:number[];group:{usage?:string[];value?:string[]}})=>{
+  const found=groups.filter(group=>group.kind==='Static'&&group.name===record.prototype&&Math.hypot(group.position[0]-record.position[0],group.position[1]-record.position[2])<.15);
+  if(found.length!==1)throw new Error('Nie odnaleziono jednoznacznej instancji próby '+record.id);
+  const engine=found[0],prototype={usage:mask(record.group.usage??[],input.usageNames),value:mask(record.group.value??[],input.valueNames)};
+  const expected={usage:(prototype.usage|input.raster.usageMask)>>>0,value:(prototype.value|input.raster.valueMask)>>>0};
+  return {id:record.id,prototype:record.prototype,prototypeFlags:record.group,expected,engine:{usage:engine.usageMask,value:engine.valueMask},passed:engine.usageMask===expected.usage&&engine.valueMask===expected.value};
+});
+const result={engineVersion,scope:'OR of static group prototype and uniform 32/8-bit raster; not a spawn/filter acceptance test',sourceSnapshot:input.sourceSnapshot,usageNames:input.usageNames,valueNames:input.valueNames,raster:input.raster,records,passed:records.length>=24&&records.every((record:{passed:boolean})=>record.passed)};
+await mkdir(path.dirname(output),{recursive:true});await writeFile(output,JSON.stringify(result,null,2));
+console.log(JSON.stringify({engineVersion,records:records.length,passed:result.passed,output}));
+if(!result.passed)process.exitCode=2;

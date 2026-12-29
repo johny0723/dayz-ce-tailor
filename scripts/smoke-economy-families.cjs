@@ -1,0 +1,86 @@
+const { app,BrowserWindow,dialog } = require('electron');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
+const output = path.resolve('.artifacts/economy-families-'+Date.now());
+let openTarget = path.join(output,'mission'),saveTarget;
+app.setPath('userData',path.join(output,'profile')); app.disableHardwareAcceleration();
+dialog.showOpenDialog = async () => ({ canceled: false,filePaths: [openTarget] });
+dialog.showSaveDialog = async () => ({ canceled: false,filePath: saveTarget });
+app.on('browser-window-created',(_,win) => { win.hide(); win.webContents.setBackgroundThrottling(false); });
+require('../dist/main/main.cjs');
+const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
+app.whenReady().then(async () => {
+  await fs.mkdir(path.join(openTarget,'db'),{ recursive: true });
+  const original = '<types><!-- keep -->'+Array.from({ length: 350 },(_,i) => ['', '_Black','_Green'].map((suffix,j) => `<type name="Item${i}${suffix}"><nominal>10</nominal><min>1</min><lifetime>${j===1 ? 200 : 100}</lifetime><restock>10</restock><flags deloot="${j===2 ? 0 : 1}" count_in_map="1"/><category name="weapons"/><usage name="${j===2 ? 'Town' : 'Military'}"/><unknown keep="${i}"/></type>`).join('')).join('')+'<type name="Bottle"><nominal>7</nominal><min>0</min><lifetime>100</lifetime><restock>10</restock><category name="tools"/></type></types>';
+  const source = path.join(openTarget,'db','types.xml'); await fs.writeFile(source,original);
+  let win; for (let n=0;n<100;n++) { win = BrowserWindow.getAllWindows()[0]; if (win && !win.webContents.isLoading()) break; await sleep(100); }
+  const errors = []; win.webContents.on('console-message',e => { if (e.level==='error') errors.push(e.message); });
+  const run = text => win.webContents.executeJavaScript(text,true);
+  const wait = async expression => { for (let n=0;n<300;n++) { if (await run(expression)) return; await sleep(100); } throw Error('Timeout '+expression); };
+  const click = async text => { await run(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.innerText===${JSON.stringify(text)}&&!b.disabled);if(!b)throw Error('Missing button '+${JSON.stringify(text)});b.click();})()`); await sleep(100); };
+  const fill = async (selector,value,commit = false) => { await run(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing input '+${JSON.stringify(selector)});const p=e.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(p,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event(e.tagName==='SELECT'?'change':'input',{bubbles:true}));})()`); await sleep(100); if (commit) { await run(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.focus();e.blur();})()`); await sleep(100); } };
+  const capture = async name => { await sleep(200); await fs.writeFile(path.join(output,name+'.png'),(await win.webContents.capturePage(undefined,{ stayHidden: true,stayAwake: true })).toPNG()); };
+  const familyRow = '.types-table>tbody>tr[data-economy-row^="family:"]';
+  const input = field => `${familyRow} input.numeric-input[aria-label="${field}"]`;
+  const search = 'input[placeholder="Np. AKM, Canteen…"]';
+  try {
+    await wait('!!document.querySelector("h1")'); await click('Wybierz folder misji'); await wait('!!document.querySelector(".metrics")&&!document.querySelector("progress")');
+    await fill('#new-set','Ekonomia rodzin'); await click('Utwórz set');
+    assert.equal(await run('document.querySelectorAll(\'.types-table>tbody>tr[data-economy-row^="family:"]\').length'),0);
+    await click('Rodziny i pule'); await click('Przyjmij wszystkie (350)'); await click('Przedmioty i reguły');
+    assert.ok((await run('document.querySelector(".toolbar").innerText')).includes('350 rodzin'));
+    await fill(search,'Item0_Green'); assert.equal(await run('document.querySelectorAll(".types-table>tbody>tr").length'),1);
+    assert.equal(await run('document.querySelector(".types-table>tbody>tr>td:nth-child(2)>strong").innerText'),'Item0');
+    assert.equal(await run(`document.querySelector(${JSON.stringify(input('nominal'))}).value`),'30');
+    assert.equal(await run(`document.querySelector(${JSON.stringify(input('lifetime'))}).placeholder`),'Różne');
+    await fill(input('nominal'),'21',true); await fill(input('lifetime'),'3600',true);
+    await run(`document.querySelector(${JSON.stringify(familyRow+' summary')}).click()`); await sleep(100);
+    assert.equal(await run('document.querySelectorAll(".economy-family-details tbody tr").length'),3);
+    assert.equal(await run('[...document.querySelectorAll(".economy-family-details tbody tr")].reduce((n,r)=>n+Number(r.cells[1].innerText),0)'),21);
+    await fill('select[aria-label="Polityka rodziny Item0"]','rotation'); await fill('select[aria-label="Baza rodziny Item0"]','Item0');
+    await run('document.querySelector(\'input[aria-label="Chroń budżet Item0"]\').click()'); await sleep(100); await capture('family-settings');
+    await fill(search,'Bottle'); assert.equal(await run('document.querySelectorAll(".types-table>tbody>tr").length'),1); assert.equal(await run('document.querySelector(".numeric-input").value'),'7');
+    await fill(search,''); await click('Zaznacz wszystkie wyniki'); await run('(()=>{const d=document.querySelector(".economy-percent");if(!d.open)d.querySelector("summary").click();})()'); await click('Podgląd przed zastosowaniem');
+    await wait('document.body.innerText.includes("350 pozycji do zmiany")'); assert.ok((await run('document.body.innerText')).includes('1 pominiętych')); await click('Zastosuj pokazane wartości');
+    await fill(search,'Item0_Green'); assert.equal(await run(`document.querySelector(${JSON.stringify(input('nominal'))}).value`),'21');
+    await fill(search,'Item1_Green'); assert.equal(await run(`document.querySelector(${JSON.stringify(input('nominal'))}).value`),'24');
+    await fill(search,'Item0_Green');
+    await run('(()=>{const d=document.querySelector(".economy-percent");if(d.open)d.querySelector("summary").click();})()');
+    for (const width of [1440,768,390]) { win.webContents.debugger.attach('1.3'); try { await win.webContents.debugger.sendCommand('Emulation.setDeviceMetricsOverride',{ width,height: 900,deviceScaleFactor: 1,mobile: false }); await sleep(150); assert.equal(await run('document.documentElement.scrollWidth>innerWidth'),false); await capture('economy-'+width); } finally { win.webContents.debugger.detach(); } }
+    openTarget = path.join(output,'project'); await fs.mkdir(openTarget); await click('Zapisz projekt •'); await wait('document.body.innerText.includes("Zapisano projekt:")');
+    saveTarget = path.join(output,'release'); await click('Eksportuj wydanie'); await wait('document.body.innerText.includes("Wyeksportowano komplet plików do "+'+JSON.stringify(saveTarget)+')');
+    const exported = await fs.readFile(path.join(saveTarget,'db','types.xml'),'utf8');
+    const variants = [...exported.matchAll(/<type name="(Item0(?:_Black|_Green)?)">([\s\S]*?)<\/type>/g)];
+    assert.equal(variants.length,3); assert.equal(variants.reduce((n,m)=>n+Number(/<nominal>(\d+)<\/nominal>/.exec(m[2])[1]),0),21);
+    assert.ok(variants.every(m => m[2].includes('<lifetime>3600</lifetime>') && m[2].includes('deloot="1"')));
+    assert.ok(exported.includes('<!-- keep -->')); assert.ok(exported.includes('<unknown keep="0"/>'));
+    assert.equal(Number(/<type name="Bottle"><nominal>(\d+)<\/nominal>/.exec(exported)[1]),6);
+    saveTarget = path.join(output,'release-repeat'); await click('Eksportuj wydanie'); await wait('document.body.innerText.includes("Wyeksportowano komplet plików do "+'+JSON.stringify(saveTarget)+')'); assert.equal(await fs.readFile(path.join(saveTarget,'db','types.xml'),'utf8'),exported);
+    await click('Otwórz projekt'); await wait('!!document.querySelector(".metrics")'); await click('Przedmioty i reguły'); await fill(search,'Item0_Green'); assert.equal(await run('document.querySelectorAll(".types-table>tbody>tr").length'),1); assert.equal(await run(`document.querySelector(${JSON.stringify(input('nominal'))}).value`),'21');
+    assert.equal(createHash('sha256').update(await fs.readFile(source)).digest('hex'),createHash('sha256').update(original).digest('hex'));
+    if (process.argv[2]) {
+      const realMission = path.resolve(process.argv[2]),realSource = path.join(realMission,'db','types.xml');
+      const before = createHash('sha256').update(await fs.readFile(realSource)).digest('hex');
+      openTarget = realMission; await click('Importuj misję'); await wait('!!document.querySelector(".metrics")&&!document.querySelector("progress")');
+      await fill('#new-set','Sprawdzenie rodzin TLA'); await click('Utwórz set'); await click('Rodziny i pule');
+      await run('document.querySelector(".accept-families").click()'); await sleep(150); await click('Przedmioty i reguły'); await fill(search,'M4A1_Green');
+      await run('(()=>{const r=[...document.querySelectorAll(".types-table>tbody>tr")].find(r=>r.querySelector("td:nth-child(2)>strong").innerText==="M4A1");if(!r)throw Error("Missing M4A1 family row");r.setAttribute("data-real-m4","true");})()');
+      const realInput = field => '[data-real-m4="true"] input.numeric-input[aria-label="'+field+'"]';
+      await fill(realInput('min'),'0',true); await fill(realInput('nominal'),'1',true); await fill(realInput('lifetime'),'7200',true);
+      assert.equal(await run(`document.querySelector('[data-real-m4="true"] input[aria-label="nominal"]').value`),'1');
+      await run(`document.querySelector('[data-real-m4="true"] summary').click()`); await sleep(100);
+      await fill('select[aria-label="Polityka rodziny M4A1"]','rotation'); await fill('select[aria-label="Baza rodziny M4A1"]','M4A1'); await capture('real-m4-family');
+      saveTarget = path.join(output,'real-release'); await click('Eksportuj wydanie'); await wait('document.body.innerText.includes("Wyeksportowano komplet plików do "+'+JSON.stringify(saveTarget)+')');
+      const realXml = await fs.readFile(path.join(saveTarget,'db','types.xml'),'utf8');
+      const realVariants = [...realXml.matchAll(/<type name="(M4A1(?:_Black|_Green)?)">([\s\S]*?)<\/type>/g)];
+      assert.equal(realVariants.length,3); assert.equal(realVariants.reduce((n,m)=>n+Number(/<nominal>(\d+)<\/nominal>/.exec(m[2])[1]),0),1);
+      assert.ok(realVariants.every(m=>m[2].includes('<lifetime>7200</lifetime>')));
+      assert.equal(createHash('sha256').update(await fs.readFile(realSource)).digest('hex'),before);
+    }
+    assert.deepEqual(errors,[]);
+    await fs.writeFile(path.join(output,'result.json'),JSON.stringify({ ok: true,checks: ['350 collapsed family rows','unassigned class remains individual','variant-name search returns complete family','shared nominal total','mixed lifecycle values','lifecycle applied to all members','inline rotation/base/protection','percentages on family budgets','protected family unchanged','deterministic XML export','SQLite reopen','1440/768/390 without page overflow','source unchanged'],errors },null,2));
+    console.log(JSON.stringify({ ok: true,output })); app.exit(0);
+  } catch (e) { console.error(e); try { await capture('failure'); } catch {} await fs.writeFile(path.join(output,'failure.txt'),String(e)+'\n'+await run('document.body.innerText')); app.exit(1); }
+});

@@ -1,0 +1,472 @@
+﻿{
+    "engineVersion":  "1.30.164446.90",
+    "world":  "chernarusplus",
+    "method":  "DayZ Diag Object.ModelToWorld; four controlled orientations; collected via isolated DZL profile",
+    "toleranceMeters":  0.01,
+    "samples":  [
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            0.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           0.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            0.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "LocalPoint":  [
+                                           1.0,
+                                           0.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7501.0,
+                                           100.0,
+                                           7500.0
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            0.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           1.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.0,
+                                           101.0,
+                                           7500.0
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            0.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           0.0,
+                                           1.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.0,
+                                           100.0,
+                                           7501.0
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            90.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           0.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            90.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "LocalPoint":  [
+                                           1.0,
+                                           0.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.0,
+                                           100.0,
+                                           7499.0
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            90.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           1.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.0,
+                                           101.0,
+                                           7500.0
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            90.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           0.0,
+                                           1.0
+                                       ],
+                        "WorldPoint":  [
+                                           7501.0,
+                                           100.0,
+                                           7500.0
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            35.0,
+                                            12.0,
+                                            -6.999999523162842
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           0.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            35.0,
+                                            12.0,
+                                            -6.999999523162842
+                                        ],
+                        "LocalPoint":  [
+                                           1.0,
+                                           0.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.79833984375,
+                                           100.11920928955078,
+                                           7499.41015625
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            35.0,
+                                            12.0,
+                                            -6.999999523162842
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           1.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7499.78173828125,
+                                           100.97085571289063,
+                                           7499.90087890625
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            35.0,
+                                            12.0,
+                                            -6.999999523162842
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           0.0,
+                                           1.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.56103515625,
+                                           100.2079086303711,
+                                           7500.80126953125
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            119.99999237060547,
+                                            -14.999999046325684,
+                                            20.0
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           0.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            119.99999237060547,
+                                            -14.999999046325684,
+                                            20.0
+                                        ],
+                        "LocalPoint":  [
+                                           1.0,
+                                           0.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7499.45361328125,
+                                           99.66963195800781,
+                                           7499.23046875
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            119.99999237060547,
+                                            -14.999999046325684,
+                                            20.0
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           1.0,
+                                           0.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.03955078125,
+                                           100.90767669677735,
+                                           7499.58203125
+                                       ]
+                    },
+                    {
+                        "Scope":  "synthetic-transform",
+                        "Name":  "Land_Shed_M1",
+                        "CEPosition":  [
+                                           7500.0,
+                                           100.0,
+                                           7500.0
+                                       ],
+                        "ObjectPosition":  [
+                                               7500.0,
+                                               100.0,
+                                               7500.0
+                                           ],
+                        "Orientation":  [
+                                            119.99999237060547,
+                                            -14.999999046325684,
+                                            20.0
+                                        ],
+                        "LocalPoint":  [
+                                           0.0,
+                                           0.0,
+                                           1.0
+                                       ],
+                        "WorldPoint":  [
+                                           7500.83642578125,
+                                           99.74118041992188,
+                                           7499.51708984375
+                                       ]
+                    }
+                ]
+}

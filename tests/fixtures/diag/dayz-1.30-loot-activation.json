@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "scope": "system Loot active flag, Crowbar, fresh isolated missions; no full spatial/filter validation",
+  "engineVersion": "1.30.164484.93",
+  "changedDataFiles": [
+    "db/events.xml"
+  ],
+  "ignoredCollectorFiles": [
+    "init.c"
+  ],
+  "records": [
+    {
+      "state": "active",
+      "missionSnapshot": "de1805033ff26f8cc1ab457e8a281b584fed91955305738046b6eea66bd072b0",
+      "probeId": "a9f26e02-6e60-4c24-b760-3a2ec5bf2961",
+      "engineVersion": "1.30.164484.93",
+      "worldName": "chernarusplus",
+      "attempt": 1,
+      "gameTimeMs": 42651,
+      "spawnAnalyzeStarted": true,
+      "csvCopied": true,
+      "rows": 24,
+      "control": {
+        "Class": "Crowbar",
+        "Nominal": 1,
+        "Total": 1,
+        "Range": 0.34,
+        "Group": 1,
+        "GroupFree": 1,
+        "Container": 1,
+        "ContainerFree": 1,
+        "Slot": 2,
+        "SlotFree": 1,
+        "Point": 3,
+        "PointFree": 2,
+        "Missing": 0,
+        "PointWorked": 0
+      },
+      "passed": true
+    },
+    {
+      "state": "inactive",
+      "missionSnapshot": "eab33b9da910633bba771b7b1bdb8e25c455cffc4d104ad1eb16e2474a5f4117",
+      "probeId": "c2d4925e-1433-475a-bf8b-52a3dc28632f",
+      "engineVersion": "1.30.164484.93",
+      "worldName": "chernarusplus",
+      "attempt": 1,
+      "gameTimeMs": 47460,
+      "spawnAnalyzeStarted": true,
+      "csvCopied": true,
+      "rows": 24,
+      "control": {
+        "Class": "Crowbar",
+        "Nominal": 1,
+        "Total": 0,
+        "Range": 0.34,
+        "Group": 0,
+        "GroupFree": 0,
+        "Container": 0,
+        "ContainerFree": 0,
+        "Slot": 0,
+        "SlotFree": 0,
+        "Point": 0,
+        "PointFree": 0,
+        "Missing": 1,
+        "PointWorked": 0
+      },
+      "passed": false
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "engineVersion": "1.30.164484.93",
+  "scope": "OR of static group prototype and uniform 32/8-bit raster; not a spawn/filter acceptance test",
+  "sourceSnapshot": "2d93650156214bd1f7c4e35126744840098b811c0eb39cf3518b50cc7ca244d8",
+  "usageNames": [
+    "Military",
+    "Police",
+    "Medic",
+    "Firefighter",
+    "Industrial",
+    "Farm",
+    "Coast",
+    "Town",
+    "Village",
+    "Hunting",
+    "Office",
+    "School",
+    "Prison",
+    "Lunapark",
+    "SeasonalEvent",
+    "ContaminatedArea",
+    "Historical"
+  ],
+  "valueNames": [
+    "Tier1",
+    "Tier2",
+    "Tier3",
+    "Tier4",
+    "Unique"
+  ],
+  "raster": {
+    "columns": 4096,
+    "rows": 4096,
+    "usageMask": 32,
+    "valueMask": 2
+  },
+  "records": [
+    {
+      "id": "usage-prototype",
+      "prototype": "Land_Shed_M1",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "usage-area",
+      "prototype": "Land_Shed_M3",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "usage-disjoint",
+      "prototype": "Land_Shed_M4",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "usage-area-only",
+      "prototype": "Land_Shed_W1",
+      "prototypeFlags": {},
+      "expected": {
+        "usage": 32,
+        "value": 2
+      },
+      "engine": {
+        "usage": 32,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "usage-absent-item",
+      "prototype": "Land_Shed_W2",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "usage-item-or",
+      "prototype": "Land_Shed_W3",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "value-prototype",
+      "prototype": "Land_Shed_W4",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 3
+      },
+      "engine": {
+        "usage": 33,
+        "value": 3
+      },
+      "passed": true
+    },
+    {
+      "id": "value-area",
+      "prototype": "Land_Shed_W5",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 3
+      },
+      "engine": {
+        "usage": 33,
+        "value": 3
+      },
+      "passed": true
+    },
+    {
+      "id": "value-disjoint",
+      "prototype": "Land_Shed_W6",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 3
+      },
+      "engine": {
+        "usage": 33,
+        "value": 3
+      },
+      "passed": true
+    },
+    {
+      "id": "value-area-only",
+      "prototype": "Land_Shed_Closed",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "value-absent-item",
+      "prototype": "Land_HouseBlock_1F1",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 3
+      },
+      "engine": {
+        "usage": 33,
+        "value": 3
+      },
+      "passed": true
+    },
+    {
+      "id": "usage-container-prototype",
+      "prototype": "Land_HouseBlock_1F2",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "usage-container",
+      "prototype": "Land_HouseBlock_1F3",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "value-container-prototype",
+      "prototype": "Land_HouseBlock_1F4",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 3
+      },
+      "engine": {
+        "usage": 33,
+        "value": 3
+      },
+      "passed": true
+    },
+    {
+      "id": "value-container",
+      "prototype": "Land_HouseBlock_1F_Corner",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 3
+      },
+      "engine": {
+        "usage": 33,
+        "value": 3
+      },
+      "passed": true
+    },
+    {
+      "id": "tag-match",
+      "prototype": "Land_HouseBlock_2F1",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "tag-disjoint",
+      "prototype": "Land_HouseBlock_2F2",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "tag-absent-item",
+      "prototype": "Land_HouseBlock_2F3",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "category-disjoint",
+      "prototype": "Land_HouseBlock_2F4",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "category-absent-item",
+      "prototype": "Land_HouseBlock_2F5",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "usage-and-value-match",
+      "prototype": "Land_HouseBlock_2F6",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "usage-and-value-disjoint",
+      "prototype": "Land_HouseBlock_2F7",
+      "prototypeFlags": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "expected": {
+        "usage": 33,
+        "value": 2
+      },
+      "engine": {
+        "usage": 33,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "control-custom-category",
+      "prototype": "Land_HouseBlock_2F8",
+      "prototypeFlags": {
+        "usage": [
+          "Farm"
+        ]
+      },
+      "expected": {
+        "usage": 32,
+        "value": 2
+      },
+      "engine": {
+        "usage": 32,
+        "value": 2
+      },
+      "passed": true
+    },
+    {
+      "id": "control-vanilla-category",
+      "prototype": "Land_HouseBlock_2F9",
+      "prototypeFlags": {
+        "usage": [
+          "Farm"
+        ]
+      },
+      "expected": {
+        "usage": 32,
+        "value": 2
+      },
+      "engine": {
+        "usage": 32,
+        "value": 2
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}

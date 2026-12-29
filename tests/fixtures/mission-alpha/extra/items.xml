@@ -1,0 +1,4 @@
+<types>
+  <type name="Jacket_Black"><nominal>1</nominal><min>0</min><lifetime>100</lifetime><restock>0</restock><category name="clothes"/></type>
+  <type name="Jacket_Green"><nominal>0</nominal><min>0</min><lifetime>100</lifetime><restock>0</restock><category name="clothes"/></type>
+</types>

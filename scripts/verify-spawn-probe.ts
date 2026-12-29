@@ -1,0 +1,15 @@
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {assessSpawnProbe} from '../src/core/engine-reference';
+import {importMission} from '../src/core/importer';
+const [manifestFile,profiles,attemptText,output]=process.argv.slice(2);
+const attempt=Number(attemptText);
+if(!manifestFile||!profiles||!output||!Number.isInteger(attempt)||attempt<1||attempt>3)throw new Error('Podaj manifest, profile, numer próby 1–3 i raport.');
+const manifest=JSON.parse(await readFile(manifestFile,'utf8'));
+if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(manifest.probeId??'')||!manifestFile.endsWith('.spawn-input.json'))throw new Error('Nieprawidłowy manifest próby.');
+const mission=manifestFile.slice(0,-'.spawn-input.json'.length);
+if((await importMission(mission)).report.snapshot!==manifest.missionSnapshot)throw new Error('Źródła misji zmieniono po przygotowaniu próby.');
+const prefix=path.join(profiles,'ce-atlas-spawn-'+manifest.probeId+'-'+attempt);
+const record=JSON.parse(await readFile(prefix+'.json','utf8'));
+const result=assessSpawnProbe({...manifest,worldName:manifest.worldName??path.extname(mission).slice(1)},record,record.CsvCopied?await readFile(prefix+'.csv'):undefined,attempt);
+await mkdir(path.dirname(output),{recursive:true});await writeFile(output,JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));if(!result.passed)process.exitCode=2;

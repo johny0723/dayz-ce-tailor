@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original comment; the exporter must retain this. -->
+<types extension="future">
+  <type name="Canteen">
+    <nominal> 12 </nominal><min>4</min><lifetime>7200</lifetime><restock>0</restock>
+    <flags count_in_cargo="0" count_in_player="0"/>
+    <category name="tools"/><usage name="Town"/><value name="Tier1"/>
+    <unknown preserve="yes">untouched</unknown>
+  </type>
+</types>

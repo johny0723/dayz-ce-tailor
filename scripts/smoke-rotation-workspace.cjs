@@ -1,0 +1,110 @@
+const {app,BrowserWindow,dialog}=require('electron');
+const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
+const output=path.resolve('.artifacts/rotation-workspace-'+Date.now());
+const mission=path.join(output,'mission'),target=path.join(output,'server-mission'),project=path.join(mission,'.dayz-ce-tailor'),copy=path.join(target,'.dayz-ce-tailor');
+let openTarget=mission,dialogs=0,win;
+app.setPath('userData',path.join(output,'profile'));app.disableHardwareAcceleration();app.getAppPath=()=>path.resolve(__dirname,'..');
+dialog.showOpenDialog=async()=>{dialogs++;return {canceled:false,filePaths:[openTarget]};};
+app.on('browser-window-created',(_,w)=>{w.hide();w.webContents.setBackgroundThrottling(false);});
+require('../dist/main/main.cjs');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+app.whenReady().then(async()=>{
+ const reload=async()=>{const loaded=new Promise((resolve,reject)=>{win.webContents.once('did-finish-load',resolve);setTimeout(()=>reject(Error('Reload timeout')),15000);});win.webContents.reload();await loaded;};
+ const capture=async()=>{let failure;for(let attempt=0;attempt<5;attempt++){try{return (await win.webContents.capturePage(undefined,{stayHidden:true,stayAwake:true})).toPNG();}catch(e){failure=e;await sleep(300);}}throw failure;};
+ const errors=[];const run=async code=>{await fs.writeFile(path.join(output,'last-step.txt'),code);return win.webContents.executeJavaScript(code,true);};
+ const wait=async(code,label=code)=>{for(let n=0;n<600;n++){if(await run(code))return;await sleep(100);}throw Error('Timeout '+label);};
+ const click=async text=>{await wait(`[...document.querySelectorAll("button")].some(e=>e.innerText===${JSON.stringify(text)}&&!e.disabled)`,"Enabled button "+text);await run(`(()=>{const e=[...document.querySelectorAll('button')].find(e=>e.innerText===${JSON.stringify(text)}&&!e.disabled);if(!e)throw Error('Missing button '+${JSON.stringify(text)});e.click();})()`);await sleep(100);};
+ const fill=async(selector,value,commit=false)=>{await run(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing '+${JSON.stringify(selector)});const p=e.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(p,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event(e.tagName==='SELECT'?'change':'input',{bubbles:true}));})()`);await sleep(100);if(commit){await run(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));})()`);await sleep(100);}};
+ try{
+  await fs.mkdir(path.join(mission,'db'),{recursive:true});await fs.mkdir(project);await fs.mkdir(copy,{recursive:true});
+  const names=['Rifle','Rifle_Black','Rifle_Green','Rifle_Blue','Rifle_Red','Rifle_Camo','Rifle_Brown','ZmbM_NBC_Blue','ZmbM_NBC_Green','Sedan_02_Blue','Sedan_02_Red','CivSedanHood_Blue','CivSedanHood_Red'];
+  const original='<types>\n'+names.map((n,i)=>`  <type name="${n}">\n    <nominal>1</nominal>\n    <min>0</min>\n    <lifetime>7200</lifetime>\n    <restock>60</restock>\n    <quantmin>30</quantmin>\n    <quantmax>80</quantmax>\n    <cost>100</cost>\n    <flags count_in_map="1" deloot="0"/>\n    <category name="weapons"/>\n    <usage name="Military"/>\n  </type>`).join('\n')+'\n  <type name="Canteen"><nominal>4</nominal><min>2</min><lifetime>3600</lifetime><restock>0</restock><quantmin>50</quantmin><quantmax>100</quantmax><cost>100</cost><flags count_in_map="1"/><category name="tools"/></type>\n</types>\n';
+  await fs.writeFile(path.join(mission,'db/types.xml'),original);await fs.cp(mission,target,{recursive:true});
+  for(let n=0;n<200;n++){win=BrowserWindow.getAllWindows()[0];if(win&&!win.webContents.isLoading())break;await sleep(100);}
+  win.webContents.on('console-message',e=>{if(e.level==='error')errors.push(e.message);});
+  await wait('!!document.querySelector(".start-screen")&&!document.querySelector("progress")');await click('Wybierz folder misji');await wait('!!document.querySelector(".rotation-table")&&!document.querySelector("progress")');
+  assert.equal(await run('document.querySelectorAll(".main-tabs button").length'),2);
+  assert.equal(await run('document.body.innerText.includes("Atlas przestrzeni")'),false);
+  openTarget=mission;await click('Zapisz projekt');await wait('document.querySelector(".save-state").textContent.includes("Zapisano")');const firstDialogs=dialogs;assert.equal(firstDialogs,2);
+  await run('document.querySelector(".rename-button").click()');
+  await fill('input[aria-label="Nazwa projektu"]','CHERNARUS — Test');
+  await click('Zapisz');await wait('document.querySelector(".editable-title strong")?.textContent==="CHERNARUS — Test"&&document.querySelector(".save-state").textContent.includes("Zapisano")');
+  await run('document.querySelector(".rename-button").click()');
+  await fill('input[aria-label="Nazwa projektu"]','   ');
+  assert.equal(await run('document.querySelector(".editable-title button:first-of-type").disabled'),true);
+  await run('document.querySelector(".editable-title input").dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))');
+  await wait('document.querySelector(".editable-title strong")?.textContent==="CHERNARUS — Test"');
+  await fill('input[aria-label="Nominal Canteen"]','5',true);await wait('document.querySelector(".save-state").textContent.includes("Zapisano")');assert.equal(dialogs,firstDialogs,'Autosave must not open another dialog');
+  await run('document.dispatchEvent(new KeyboardEvent("keydown",{key:"s",ctrlKey:true,bubbles:true}))');await sleep(500);assert.equal(dialogs,firstDialogs,'Ctrl+S must reuse project path');
+  await click('Znajdź rodziny (4)');
+  await wait('document.querySelectorAll(".proposal-list label").length===1');
+  assert.equal(await run('document.querySelector(".proposal-list strong").textContent'),'Rifle');
+  await click('Odznacz');
+  await click('Zaznacz wszystkie');
+  await click('Wyczyść');
+  await wait('document.querySelectorAll(".proposal-list label").length===4');
+  const exclusions=async value=>run('(()=>{const el=document.querySelector("#proposal-exclusions");Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(el,'+JSON.stringify(value)+');el.dispatchEvent(new Event("input",{bubbles:true}));})()');
+  await exclusions('ZmbM Hood Sedan_02 Rifle');
+  await wait('document.querySelectorAll(".proposal-list label").length===0');
+  assert.equal(await run('document.querySelector(".rotation-dialog .primary").disabled'),true);
+  await click('Przywróć domyślne');
+  await wait('document.querySelectorAll(".proposal-list label").length===1');
+  await click('Utwórz rodziny (1)');await wait('!!document.querySelector(\'tr[data-economy-row^="family:"]\')');
+  await fill('input[aria-label="Nominal Rifle"]','2',true);await wait('document.querySelector(".save-state").textContent.includes("Zapisano")');
+  await run('document.querySelector(\'tr[data-economy-row^="family:"] .name-cell button\').click()');await sleep(200);
+  assert.equal(await run('[...document.querySelectorAll(".variant-list tbody tr")].reduce((n,r)=>n+Number(r.cells[1].textContent),0)'),2);
+  await click('Przelosuj podgląd');await sleep(200);assert.equal(await run('[...document.querySelectorAll(".variant-list tbody tr")].reduce((n,r)=>n+Number(r.cells[1].textContent),0)'),2);
+  await run('document.querySelector(\'input[aria-label="Wariant Rifle_Black"]\').click()');await wait('document.querySelector(".save-state").textContent.includes("Zapisano")');
+  assert.equal(await run('document.querySelector(\'input[aria-label="Nominal Rifle"]\').value'),'2');
+  openTarget=target;await run('document.querySelector(".project-menu").open=true');await click('Zapisz jako…');await wait('(async()=>{const l=await window.atlas.projectLocation();return l.project.endsWith(".dayz-ce-tailor")&&l.mission.endsWith("server-mission");})()');assert.equal(dialogs,firstDialogs+1);
+  await reload();await wait('!!document.querySelector(".rotation-table")&&!!document.querySelector(\'input[aria-label="Nominal Rifle"]\')');assert.equal(await run('document.querySelector(\'input[aria-label="Nominal Rifle"]\').value'),'2');assert.equal(dialogs,firstDialogs+1,'Restore must not ask for a path');
+  assert.deepEqual(await run('window.atlas.projectLocation()'),{project:copy,mission:target});
+  assert.equal(await run('document.querySelector(".editable-title strong").textContent'),'CHERNARUS — Test');
+  await click('Harmonogram rotacji');await wait('!!document.querySelector(\'input[aria-label="Godziny restartów"]\')');await sleep(300);
+  await fill('input[aria-label="Godziny restartów"]','invalid');
+  await run('document.querySelector(".configuration-name .rename-button").click()');
+  await fill('input[aria-label="Nazwa konfiguracji"]','Asmond + vanilla');
+  await click('Zapisz');
+  await wait('document.querySelector(".configuration-name strong")?.textContent==="Asmond + vanilla"&&document.querySelector(".save-state").textContent.includes("Zapisano")');
+  await click('Zastosuj teraz');await wait('[...document.querySelectorAll(".feedback")].some(e=>e.textContent.includes("Zastosowano konfiguracj"))');
+  await wait('!!document.querySelector(".event-log li.manual")');
+  const manual=await fs.readFile(path.join(target,'db/types.xml'),'utf8');
+  const manualRifle=[...manual.matchAll(/<type name="Rifle[^"]*">([\s\S]*?)<\/type>/g)];
+  assert.equal(manualRifle.reduce((n,m)=>n+Number(/<nominal>(\d+)<\/nominal>/.exec(m[1])[1]),0),2);
+  assert.match(manual,/<type name="Rifle_Black">\s*<nominal>0<\/nominal>/);
+  assert.match(manual,/<type name="Canteen"><nominal>5<\/nominal>/);
+  assert.equal((await run('window.atlas.deploymentSettings()')).active,false);
+  assert.equal((await run('window.atlas.deploymentSettings()')).config,undefined,'Manual apply does not require or save a schedule');
+  await fill('input[aria-label="Folder misji docelowej"]',target);await fill('input[aria-label="Strefa czasowa"]','UTC');await fill('input[aria-label="Godziny restartów"]',new Date(Date.now()+120000).toISOString().slice(11,16));
+  await click('Zapisz i uruchom rotację');await wait('(async()=>{const s=await window.atlas.deploymentSettings();if(s.status?.stage==="blocked")throw Error(s.status.error);return !!s.status?.preparedRotation?.release;})()');
+  assert.equal(await run('[...document.querySelectorAll("button")].find(b=>b.innerText==="Zastosuj teraz").disabled'),true);
+  assert.equal(await run('(async()=>{try{await window.atlas.applyRotationNow("test",'+JSON.stringify(target)+');return false;}catch(e){return String(e).includes("Zatrzymaj automat");}})()'),true);
+  await wait('!!document.querySelector(".event-log li.scheduled")');
+  await wait('!!document.querySelector(".agent-state.waiting")');
+  if(process.platform==='win32'){
+    win.close();await sleep(250);
+    assert.ok(!win.isDestroyed()&&!win.isVisible());
+    assert.equal((await run('window.atlas.deploymentSettings()')).active,true);
+    win.showInactive();
+  }
+  const deployed=await fs.readFile(path.join(target,'db/types.xml'),'utf8');const rifle=[...deployed.matchAll(/<type name="Rifle[^"]*">([\s\S]*?)<\/type>/g)];assert.equal(rifle.reduce((n,m)=>n+Number(/<nominal>(\d+)<\/nominal>/.exec(m[1])[1]),0),2);
+  assert.equal(await fs.readFile(path.join(mission,'db/types.xml'),'utf8'),original);
+  await wait('document.querySelector(".last-write")?.textContent.includes("Konfiguracja na restart")&&!document.querySelector(".last-write")?.textContent.includes("Jeszcze nie zapisano")');await fs.writeFile(path.join(output,'schedule.png'),await capture());
+  await wait('[...document.querySelectorAll("button")].some(b=>b.innerText==="Zatrzymaj rotacj\u0119")');await click('Zatrzymaj rotację');await wait('(async()=>!(await window.atlas.deploymentSettings()).active)()');
+  await wait('!!document.querySelector(".event-log li.stop")');
+  await fs.unlink(path.join(output,'profile','last-project.json'));await reload();await wait('!!document.querySelector(\'input[aria-label="Nominal Rifle"]\')');assert.equal(await run('document.querySelector(\'input[aria-label="Nominal Rifle"]\').value'),'2');assert.equal(dialogs,firstDialogs+1,'Upgrade must restore the deployment project without a dialog');
+  // Optionally inspect realistic local data; the smoke test also runs on a clean checkout.
+  const localProject=path.resolve('projects/TLA');
+  const hasLocalProject=await fs.access(path.join(localProject,'project.sqlite')).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;});
+  if(hasLocalProject){openTarget=localProject;await run('document.querySelector(".project-menu").open=true');await click('Otwórz projekt…');await wait('document.querySelector(".project-identity strong")?.textContent==="TLA"&&!document.querySelector("progress")');}
+  await fill('input[aria-label="Szukaj rodziny lub klasy"]','');await sleep(400);
+  const inspection=path.join(output,'inspection');await fs.mkdir(inspection);await fs.cp(path.resolve('dist/ui/assets'),path.join(inspection,'assets'),{recursive:true});
+  const html=await run(`(()=>{const clone=document.documentElement.cloneNode(true);const live=[...document.querySelectorAll('input,select')],saved=[...clone.querySelectorAll('input,select')];live.forEach((e,i)=>{if(e.tagName==='INPUT'){saved[i].setAttribute('value',e.value);if(e.checked)saved[i].setAttribute('checked','');else saved[i].removeAttribute('checked');}else [...saved[i].options].forEach((o,n)=>{if(n===e.selectedIndex)o.setAttribute('selected','');else o.removeAttribute('selected');});});clone.querySelectorAll('script').forEach(e=>e.remove());clone.querySelectorAll('[href^=\"/assets/\"]').forEach(e=>e.setAttribute('href','.'+e.getAttribute('href')));return '<!doctype html>'+clone.outerHTML;})()`);
+  await fs.writeFile(path.join(inspection,'index.html'),html);for(const file of await fs.readdir(path.join(inspection,'assets'))){if(file.endsWith('.css')){const name=path.join(inspection,'assets',file);await fs.writeFile(name,(await fs.readFile(name,'utf8')).replaceAll('url(/assets/','url(./'));}}
+  const checks=[];win.setMinimumSize(320,620);
+  for(const [width,height] of [[1440,1000],[768,1000],[390,1000]]){win.setContentSize(width,height);await sleep(350);await run('document.fonts.ready.then(()=>true)');await fs.writeFile(path.join(output,`editor-${width}.png`),await capture());checks.push(await run(`({width:${width},overflow:document.documentElement.scrollWidth>innerWidth,font:getComputedStyle(document.body).fontFamily,title:document.querySelector('h1')?.textContent})`));}
+  assert.ok(checks.every(c=>!c.overflow),JSON.stringify(checks));assert.equal(errors.length,0,errors.join('\n'));
+  await fs.writeFile(path.join(output,'result.json'),JSON.stringify({passed:true,dialogsOnImportAndFirstSave:firstDialogs,noDialogsOnAutosaveOrShortcut:true,lastProjectRestored:true,deploymentProjectRestoredOnUpgrade:true,saveAsExplicit:true,embeddedProjectSavedByMissionFolder:true,embeddedMissionBindingRestored:true,budgetConserved:true,excludedVariantZero:true,manualApplyWritten:true,manualApplyWithoutSchedule:true,backgroundRotationWritten:true,agentStopped:true,sourceUnchanged:true,checks,rendererErrors:errors},null,2));
+  console.log(output);app.exit(0);
+ }catch(error){try{const s=await run('window.atlas.deploymentSettings()');if(s.active)await run('window.atlas.agentCommand("stop")');}catch{}await fs.mkdir(output,{recursive:true});await fs.writeFile(path.join(output,'failure.txt'),String(error.stack||error)+'\nRenderer: '+errors.join('\n'));if(win)await fs.writeFile(path.join(output,'failure.png'),await capture());console.error(error);app.exit(1);}
+});

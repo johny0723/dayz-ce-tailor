@@ -1,0 +1,7 @@
+<prototype>
+  <defaults><default name="group" lootmax="3"/><default name="container" lootmax="2"/></defaults>
+  <group name="Land_TestHouse"><usage name="Town"/>
+    <container name="floor"><point pos="0 0 0"/><point pos="1 0 0"/><point pos="2 0 0"/></container>
+    <container name="shelf"><point pos="0 1 0"/><point pos="1 1 0"/></container>
+  </group>
+</prototype>

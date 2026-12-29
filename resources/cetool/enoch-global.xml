@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zg-config>
+<global>
+        <background file="map.png" rgba="889192447"/>
+        <layer size="4096"/>
+        <world size="12800"/>
+    </global>
+</zg-config>

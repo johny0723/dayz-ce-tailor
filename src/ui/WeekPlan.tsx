@@ -1,0 +1,5 @@
+import type { ProjectState, ScheduleWindow } from '../core/model';
+const days = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
+export function WeekPlan({ state,onEdit }: { state: ProjectState; onEdit: (w: ScheduleWindow) => void }) {
+  return <section className="panel"><h2>Plan tygodniowy</h2><p>{state.schedule.timezone} · Okna pokazano w dniu rozpoczęcia. Rzeczywisty wybór, luki i konflikty są w podglądzie najbliższych 7 dni.</p><div className="week-plan">{[1,2,3,4,5,6,0].map(day => <article key={day}><h3>{days[day]}</h3>{state.schedule.windows.filter(w => w.days.includes(day)).sort((a,b) => a.start.localeCompare(b.start) || b.priority-a.priority).map(w => <button key={w.id} onClick={() => onEdit(w)}><strong>{state.sets.find(s => s.id === w.setId)?.name}</strong><span>{w.start}–{w.end}{w.end < w.start ? ' (+1 dzień)' : ''}</span><small>Priorytet {w.priority}{w.dateFrom || w.dateTo ? ` · ${w.dateFrom ?? '…'} / ${w.dateTo ?? '…'}` : ''}</small></button>)}{!state.schedule.windows.some(w => w.days.includes(day)) && <p>Brak początku okna; może obowiązywać okno z poprzedniego dnia.</p>}</article>)}</div></section>;
+}

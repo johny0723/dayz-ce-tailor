@@ -1,0 +1,748 @@
+{
+  "engineVersion": "1.30.164484.93",
+  "probeId": "7430dc5d-eab5-4a49-8cec-d2fbb28c6115",
+  "attempt": 2,
+  "sourceSnapshot": "2d93650156214bd1f7c4e35126744840098b811c0eb39cf3518b50cc7ca244d8",
+  "missionSnapshot": "c8e4c1cb47c1654721bfcc0d827770549f1f609fc7026bf98b8d0085d7d37c92",
+  "worldName": "chernarusplus",
+  "controlsPassed": true,
+  "stableObservation": true,
+  "spareCapacity": true,
+  "worldObservation": {
+    "before": 19,
+    "after": 19
+  },
+  "minimumGroupSpacing": 150,
+  "observationRadius": 30,
+  "pointVolume": {
+    "range": 2,
+    "height": 3
+  },
+  "scope": "Controlled ordinary-loot filter cases; local observations, no global occupation or shared-limit claim",
+  "usageNames": [
+    "Military",
+    "Police",
+    "Medic",
+    "Firefighter",
+    "Industrial",
+    "Farm",
+    "Coast",
+    "Town",
+    "Village",
+    "Hunting",
+    "Office",
+    "School",
+    "Prison",
+    "Lunapark",
+    "SeasonalEvent",
+    "ContaminatedArea",
+    "Historical"
+  ],
+  "valueNames": [
+    "Tier1",
+    "Tier2",
+    "Tier3",
+    "Tier4",
+    "Unique"
+  ],
+  "raster": {
+    "columns": 4096,
+    "rows": 4096,
+    "usageMask": 32,
+    "valueMask": 2
+  },
+  "records": [
+    {
+      "id": "usage-prototype",
+      "className": "Screwdriver",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_0"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "category": [
+          "atlas_case_0"
+        ],
+        "usage": [
+          "Military"
+        ]
+      },
+      "ambiguousDefinition": true
+    },
+    {
+      "id": "usage-area",
+      "className": "Wrench",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_1"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "category": [
+          "atlas_case_1"
+        ],
+        "usage": [
+          "Farm"
+        ]
+      },
+      "ambiguousDefinition": true
+    },
+    {
+      "id": "usage-disjoint",
+      "className": "Pliers",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_2"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "category": [
+          "atlas_case_2"
+        ],
+        "usage": [
+          "Police"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "usage-area-only",
+      "className": "Hammer",
+      "group": {},
+      "container": {
+        "category": [
+          "atlas_case_3"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "category": [
+          "atlas_case_3"
+        ],
+        "usage": [
+          "Farm"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "usage-absent-item",
+      "className": "Hacksaw",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_4"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "category": [
+          "atlas_case_4"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "usage-item-or",
+      "className": "HandSaw",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_5"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "category": [
+          "atlas_case_5"
+        ],
+        "usage": [
+          "Police",
+          "Farm"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "value-prototype",
+      "className": "Pickaxe",
+      "group": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_6"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "atlas_case_6"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "value-area",
+      "className": "Shovel",
+      "group": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_7"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "atlas_case_7"
+        ],
+        "value": [
+          "Tier2"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "value-disjoint",
+      "className": "FieldShovel",
+      "group": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_8"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "atlas_case_8"
+        ],
+        "value": [
+          "Tier4"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "value-area-only",
+      "className": "CanOpener",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_9"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "atlas_case_9"
+        ],
+        "value": [
+          "Tier2"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "value-absent-item",
+      "className": "KitchenKnife",
+      "group": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_10"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "atlas_case_10"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "usage-container-prototype",
+      "className": "HuntingKnife",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_11"
+        ],
+        "tag": [
+          "floor"
+        ],
+        "usage": [
+          "Police"
+        ]
+      },
+      "item": {
+        "category": [
+          "atlas_case_11"
+        ],
+        "usage": [
+          "Military"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "usage-container",
+      "className": "SteakKnife",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_12"
+        ],
+        "tag": [
+          "floor"
+        ],
+        "usage": [
+          "Police"
+        ]
+      },
+      "item": {
+        "category": [
+          "atlas_case_12"
+        ],
+        "usage": [
+          "Police"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "value-container-prototype",
+      "className": "CombatKnife",
+      "group": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_13"
+        ],
+        "tag": [
+          "floor"
+        ],
+        "value": [
+          "Tier3"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "atlas_case_13"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "value-container",
+      "className": "StoneKnife",
+      "group": {
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier1"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_14"
+        ],
+        "tag": [
+          "floor"
+        ],
+        "value": [
+          "Tier3"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "atlas_case_14"
+        ],
+        "value": [
+          "Tier3"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "tag-match",
+      "className": "Hatchet",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_15"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "atlas_case_15"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "tag-disjoint",
+      "className": "WoodAxe",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_16"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "atlas_case_16"
+        ],
+        "tag": [
+          "ground"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "tag-absent-item",
+      "className": "FirefighterAxe",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_17"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "atlas_case_17"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "category-disjoint",
+      "className": "FangeKnife",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "weapons"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [
+          "tools"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "category-absent-item",
+      "className": "CrudeMachete",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_19"
+        ],
+        "tag": [
+          "atlasEmptyCategory"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Military"
+        ],
+        "category": [],
+        "tag": [
+          "atlasEmptyCategory"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "usage-and-value-match",
+      "className": "Machete",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_20"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "category": [
+          "atlas_case_20"
+        ],
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier2"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "usage-and-value-disjoint",
+      "className": "Matchbox",
+      "group": {
+        "usage": [
+          "Military"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_21"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "category": [
+          "atlas_case_21"
+        ],
+        "usage": [
+          "Military"
+        ],
+        "value": [
+          "Tier4"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "control-custom-category",
+      "className": "Canteen",
+      "group": {
+        "usage": [
+          "Farm"
+        ]
+      },
+      "container": {
+        "category": [
+          "atlas_case_22"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Farm"
+        ],
+        "category": [
+          "atlas_case_22"
+        ]
+      },
+      "ambiguousDefinition": false
+    },
+    {
+      "id": "control-vanilla-category",
+      "className": "Crowbar",
+      "group": {
+        "usage": [
+          "Farm"
+        ]
+      },
+      "container": {
+        "category": [
+          "tools"
+        ],
+        "tag": [
+          "floor"
+        ]
+      },
+      "item": {
+        "usage": [
+          "Farm"
+        ],
+        "category": [
+          "tools"
+        ]
+      },
+      "ambiguousDefinition": false
+    }
+  ],
+  "measurement": {
+    "ProbeId": "7430dc5d-eab5-4a49-8cec-d2fbb28c6115",
+    "EngineVersion": "1.30.164484.93",
+    "WorldName": "chernarusplus",
+    "Attempt": 2,
+    "GameTimeMs": 76297,
+    "SpawnAnalyzeStarted": 1,
+    "CsvCopied": 1,
+    "WorldObserved": 1,
+    "WorldItemsBefore": 19,
+    "WorldItemsAfter": 19
+  },
+  "csv": "Class,Nominal,Total,Range,Group,GroupFree,Container,ContainerFree,Slot,SlotFree,Point,PointFree,Missing,PointWorked\r\nShovel,1,1,0.66,1,1,1,1,2,1,3,2,0,0\r\nCanteen,1,1,0.18,1,1,1,1,2,1,3,2,0,0\r\nSteakKnife,1,0,0.11,0,0,0,0,0,0,0,0,1,0\r\nCombatKnife,1,1,0.15,1,1,1,1,2,1,3,2,0,0\r\nCrudeMachete,1,1,0.29,1,1,1,1,2,1,3,2,0,0\r\nCrowbar,1,1,0.34,1,1,1,1,2,1,3,2,0,0\r\nScrewdriver,13,2,0.14,0,0,0,0,0,0,0,0,11,0\r\nHatchet,1,1,0.22,1,1,1,1,2,1,3,2,0,0\r\nHacksaw,1,1,0.25,1,1,1,1,2,1,3,2,0,0\r\nHammer,1,1,0.14,1,1,1,1,2,1,3,2,0,0\r\nFangeKnife,1,0,0.25,0,0,0,0,0,0,0,0,1,0\r\nStoneKnife,1,0,0.10,0,0,0,0,0,0,0,0,1,0\r\nKitchenKnife,1,1,0.16,1,1,1,1,2,1,3,2,0,0\r\nMatchbox,1,0,0.07,0,0,0,0,0,0,0,0,1,0\r\nPliers,1,0,0.12,0,0,0,0,0,0,0,0,1,0\r\nFieldShovel,1,0,0.35,0,0,0,0,0,0,0,0,1,0\r\nWoodAxe,1,0,0.42,0,0,0,0,0,0,0,0,1,0\r\nHandSaw,1,1,0.30,1,1,1,1,2,1,3,2,0,0\r\nFirefighterAxe,1,1,0.50,1,1,1,1,2,1,3,2,0,0\r\nHuntingKnife,1,1,0.18,1,1,1,1,2,1,3,2,0,0\r\nCanOpener,1,1,0.09,1,1,1,1,2,1,3,2,0,0\r\nMachete,1,1,0.21,1,1,1,1,2,1,3,2,0,0\r\nPickaxe,1,1,0.57,1,1,1,1,2,1,3,2,0,0\r\nWrench,37,2,0.12,0,0,0,0,0,0,0,0,35,0\r\n"
+}

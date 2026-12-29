@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<economycore>
+  <ce folder="extra"><file name="items.xml" type="types" /></ce>
+</economycore>
