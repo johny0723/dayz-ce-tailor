@@ -123,7 +123,7 @@ export function App(){
   function addFamilies(){if(!view)return;try{
     const previous=new Set(view.state.families?.map(f=>f.id));const families=acceptFamilies(view.state.families??[],selectedProposals);const added=families.filter(f=>!previous.has(f.id));
     const rows=economyRows(view.report,families).filter(r=>added.some(f=>f.id===r.family?.id));
-    const sets=view.state.sets.map(set=>rows.reduce((result,row)=>{const budget=rowValues(row,result);const base=row.types.find(t=>t.name.toLowerCase()===row.name.toLowerCase())??[...row.types].sort((a,b)=>(b.values.nominal??0)-(a.values.nominal??0))[0];return configureRowPool(view.report,result,row,{nominal:budget.nominal??0,min:budget.min??0,spawnBase:base.name,policy:'random-split'});},set));
+    const sets=view.state.sets.map(set=>rows.reduce((result,row)=>{const budget=rowValues(row,result);const base=row.types.find(t=>t.name.toLowerCase()===row.name.toLowerCase())??[...row.types].sort((a,b)=>(b.values.nominal??0)-(a.values.nominal??0))[0];return configureRowPool(view.report,result,row,{nominal:budget.nominal??0,min:budget.min??0,inheritedTotals:(budget.min??0)>(budget.nominal??0),spawnBase:base.name,policy:'random-split'});},set));
     createFamilies({...view.state,families,sets});setSuggestions(false);setNotice(added.length===1?'Utworzono rodzinę '+added[0].name:'Utworzono rodziny: '+added.length);
   }catch(e){setError(String(e));}}
   const errors=view?.report.problems.filter(p=>p.severity==='error')??[];

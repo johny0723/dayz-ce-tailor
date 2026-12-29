@@ -28,7 +28,7 @@ export function combineRotationRows(report: MissionReport,state: ProjectState,ro
     const values=rows.map(r=>rowValues(r,set));
     const nominal=values.reduce((sum,v)=>sum+(v.nominal??0),0),min=values.reduce((sum,v)=>sum+(v.min??0),0);
     const cleared={...set,pools:set.pools?.filter(p=>!ids.has(p.familyId)&&!p.members.some(n=>names.has(n.toLowerCase())))};
-    return exclusions(report,configureRowPool(report,cleared,row,{nominal,min,policy:'random-split',spawnBase:base}),families);
+    return exclusions(report,configureRowPool(report,cleared,row,{nominal,min,inheritedTotals:min>nominal,policy:'random-split',spawnBase:base}),families);
   });
   return {...state,families,sets};
 }

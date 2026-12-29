@@ -176,3 +176,23 @@
 .xmlrow[data-drop=true]:not(:hover){outline:0}
 .xmlrow[data-drop=true]:hover{outline:2px solid var(--data);outline-offset:-2px;z-index:2}
 .xmlrow[data-drop=true]:hover>div{background:var(--selected)}
+
+.xml .bulk-bar{gap:6px;align-items:center}
+.bulk-bar strong{margin-right:auto;font-size:13px;font-weight:600}
+.xml .xmlrow[data-checked=true]>div{background:var(--selected)}
+.xml .xmlrow[data-checked=true]>.identity-cell{box-shadow:inset 3px 0 var(--data)}
+.bulk-overlay{position:fixed;inset:0;z-index:50}
+.bulk-overlay button{position:fixed;max-width:276px;box-shadow:0 6px 20px #0005}
+.xml .bulk-panel .bulk-fields label{display:grid;grid-template-columns: minmax(70px,1fr) minmax(0,2fr);gap:8px;justify-items:start}
+.xml .bulk-panel select{width:100%;min-width:0}
+.xml .bulk-panel .bulk-fields label:has(input[type=checkbox]){display:flex;justify-content:start}
+.bulk-summary{display:grid;gap:4px;padding-block:12px}
+.bulk-preview{max-height:40vh;overflow:auto}
+.bulk-preview table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;font-variant-numeric:tabular-nums}
+.bulk-preview :is(th,td){text-align:right;padding:7px 4px;border-bottom:1px solid var(--border)}
+.bulk-preview :is(th,td):first-child{text-align:left;width:48%}
+.bulk-preview th{position:sticky;top:0;background:var(--surface);color:var(--muted)}
+.bulk-preview td:last-child{color:var(--data);font-weight:600}
+.bulk-panel footer{position:sticky;bottom:-14px;background:var(--surface);padding:10px 0}
+.bulk-panel footer button{width:100%}
+.xml .bulk-panel .bulk-incomplete p,.xml .bulk-panel footer p{color:#ffd08c;margin:5px 0}

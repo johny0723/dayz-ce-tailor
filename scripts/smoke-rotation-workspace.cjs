@@ -63,9 +63,9 @@ await wait(`[...document.querySelectorAll("button")].some(e=>e.innerText===${JSO
   await run('document.querySelectorAll(".xmlrow input")[1].click()');
   await run('document.querySelectorAll(".xmlrow input")[2].click()');
   await fill('input[aria-label="Szukaj rodziny lub klasy"]','Canteen');
-  await wait('document.body.innerText.includes("poza filtrem: 1")');
+  await wait('document.body.innerText.includes("1 poza filtrem")');
   await click('Tylko widoczne');
-  await wait('document.body.innerText.includes("poza filtrem: 0")');
+  await wait('!document.querySelector(".bulk-bar").innerText.includes("poza filtrem")');
   await click('Odznacz');
   await fill('input[aria-label="Szukaj rodziny lub klasy"]','');
   await click('Filtry');

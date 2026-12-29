@@ -31,3 +31,14 @@ test('excluding and re-enabling a variant keeps the budget and cycle, and export
  assert.throws(()=>toggleRotationVariant(snapshot.report,off,family.id,'Rifle',false),/co najmniej jeden/);
  assert.equal(state.families,undefined);assert.equal(grouped.families![0].excluded.length,0);
 });
+
+test('grouping keeps both XML totals when min exceeds nominal',()=>{
+ const snapshot=analyzeFiles(new Map([['db/types.xml',Buffer.from('<types><type name="ZmbF_BlueCollarFat"><nominal>0</nominal><min>4</min></type><type name="ZmbF_BlueCollarFat_Green"><nominal>0</nominal><min>2</min></type></types>')]]));
+ const state=rotationProject(initialState(snapshot));
+ const grouped=combineRotationRows(snapshot.report,state,economyRows(snapshot.report,[]),'ZmbF_BlueCollarFat');
+ validateState(grouped,snapshot);
+ const family=economyRows(snapshot.report,grouped.families!)[0];
+ const totals=rowValues(family,grouped.sets[0]);
+ assert.equal(totals.nominal,0);
+ assert.equal(totals.min,6);
+});

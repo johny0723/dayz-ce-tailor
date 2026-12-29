@@ -69,6 +69,7 @@ export interface SetRule {
 export interface VariantFamily { id: string; name: string; members: string[]; excluded: string[]; detached?: string[]; evidence: 'manual' | 'name' | 'catalog'; matchKey?: string; discoverNew: boolean }
 export interface VariantPool { id: string; name: string; familyId: string; members: string[]; autoInclude: boolean; policy: 'fixed' | 'split' | 'random-split' | 'rotation'; selected?: string; cycleId: string; nominal: number; min: number; spawnBase?: string; protectBudget?: boolean;
   weightedDraw?: boolean;
+  inheritedTotals?: boolean;
   individual?: Array<{name:string;nominal:number;min:number}>;
 }
 export interface ClassSubstitution { id: string; from: string; to: string; routes: Reference['route'][] }

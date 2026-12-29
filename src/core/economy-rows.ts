@@ -64,11 +64,12 @@ function removeFamilyBudgetRules(report: MissionReport,set: EconomySet,names: Se
     return [...(remaining.length ? [{ ...rule,selector: { ids: remaining } }] : []),...(Object.keys(other).length ? [{ ...rule,id: crypto.randomUUID(),changes: other }] : [])];
   });
 }
-export function configureRowPool(report: MissionReport,set: EconomySet,row: EconomyRow,changes: Partial<Pick<VariantPool,'nominal'|'min'|'policy'|'selected'|'spawnBase'|'protectBudget'|'cycleId'|'weightedDraw'|'individual'>>): EconomySet {
+export function configureRowPool(report: MissionReport,set: EconomySet,row: EconomyRow,changes: Partial<Pick<VariantPool,'nominal'|'min'|'policy'|'selected'|'spawnBase'|'protectBudget'|'cycleId'|'weightedDraw'|'individual'|'inheritedTotals'>>): EconomySet {
   if (!row.family || !rowFieldEditable(row,'nominal') || !rowFieldEditable(row,'min') || new Set(row.types.map(t => t.name.toLowerCase())).size!==row.types.length) throw new Error(`${row.name}: wspólny budżet wymaga jednoznacznych, edytowalnych nominal/min wszystkich wariantów.`);
   const existing = rowPool(row,set),current = rowValues(row,set);
   const pool: VariantPool = { id: crypto.randomUUID(),name: row.name,familyId: row.family.id,members: row.types.map(t => t.name),autoInclude: false,policy: 'random-split',cycleId: crypto.randomUUID(),nominal: current.nominal!,min: current.min!,...existing,protectBudget: existing ? existing.protectBudget!==false : false,...changes };
-  if (pool.min>pool.nominal) throw new Error(`${row.name}: min (${pool.min}) przekracza nominal (${pool.nominal}). Najpierw zmień odpowiednią drugą wartość.`);
+  if(pool.min<=pool.nominal)delete pool.inheritedTotals;
+  if (pool.min>pool.nominal&&!pool.inheritedTotals) throw new Error(`${row.name}: min (${pool.min}) przekracza nominal (${pool.nominal}). Najpierw zmień odpowiednią drugą wartość.`);
   if (pool.policy==='fixed' && !pool.selected) pool.selected = pool.members.find(n => !excludedVariant(n,set.excludedSuffixes));
   poolAllocations(pool,set.excludedSuffixes);
   return { ...set,rules: removeFamilyBudgetRules(report,set,new Set(pool.members.map(n => n.toLowerCase()))),pools: [...(set.pools ?? []).filter(p => p.id!==pool.id),pool] };

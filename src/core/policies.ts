@@ -31,7 +31,7 @@ export function rotationVariant(variants: string[], cycleId: string): string {
   const sorted = [...new Set(variants)].sort(); return sorted[hash % sorted.length];
 }
 export function poolAllocations(pool: VariantPool, excludedSuffixes: string[] = []): Record<string,{ nominal: number; min: number }> {
-  if (!pool.members.length || new Set(pool.members.map(s => s.toLowerCase())).size !== pool.members.length || !Number.isSafeInteger(pool.nominal) || !Number.isSafeInteger(pool.min) || pool.min < 0 || pool.nominal < pool.min || !['fixed','split','random-split','rotation'].includes(pool.policy)) throw new Error(`Nieprawidłowy budżet lub polityka puli ${pool.name}.`);
+  if (!pool.members.length || new Set(pool.members.map(s => s.toLowerCase())).size !== pool.members.length || !Number.isSafeInteger(pool.nominal) || !Number.isSafeInteger(pool.min) || pool.min < 0 || pool.nominal < 0 || (pool.nominal < pool.min && pool.inheritedTotals!==true) || !['fixed','split','random-split','rotation'].includes(pool.policy)) throw new Error(`Nieprawidłowy budżet lub polityka puli ${pool.name}.`);
   if (excludedSuffixes.length) {
     const members = pool.members.filter(name => !excludedSuffixes.some(s => name.toLowerCase().endsWith(s.toLowerCase())));
     const active = poolAllocations({ ...pool,members });
@@ -58,6 +58,11 @@ export function poolAllocations(pool: VariantPool, excludedSuffixes: string[] = 
   const split = pool.policy==='split' || pool.policy==='random-split';
   if (!split && (!chosen || !pool.members.includes(chosen))) throw new Error(`Pula ${pool.name} nie ma wybranego wariantu.`);
   const order = pool.policy==='random-split' ? randomVariantOrder(pool.members,pool.id+':'+pool.cycleId) : [...pool.members].sort();
+  // Imported totals can be inverted. Split the smaller total first and distribute the surplus.
+  if(pool.min>pool.nominal){
+    const reversed=poolAllocations({...pool,nominal:pool.min,min:pool.nominal});
+    return Object.fromEntries(Object.entries(reversed).map(([name,value])=>[name,{nominal:value.min,min:value.nominal}]));
+  }
   // Divide both totals on the same cumulative weights, keeping min <= nominal in each class.
   if(pool.policy==='random-split'&&pool.weightedDraw){
     const weights=randomVariantOrder(order.map((_,i)=>String(i+1)),pool.cycleId+':weights').map(Number);

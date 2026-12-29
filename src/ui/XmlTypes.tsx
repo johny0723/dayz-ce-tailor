@@ -191,6 +191,8 @@ export function XmlTypes({mission,view,tools,set,problemsPage,reportCount,toEdit
    select(selection);
    open('');
  }
+ const anchor=useRef('');
+ const [menu,context]=useState<{x:number;y:number;key:string;names:Set<string>}>();
  const [field,setField]=useState('nominal'),[op,operation]=useState('='),[amount,setAmount]=useState('');
  const [scroll,move]=useState(0),[message,notify]=useState(''),[saving,setSaving]=useState(false);
  const sequence=useRef(0);
@@ -372,6 +374,8 @@ export function XmlTypes({mission,view,tools,set,problemsPage,reportCount,toEdit
      const pool=next.pools!.find(p=>p.familyId===family.id)!;
      pool.nominal=Number(target.fields.nominal)+Number(child.fields.nominal);
      pool.min=Number(target.fields.min)+Number(child.fields.min);
+     if(pool.min>pool.nominal)pool.inheritedTotals=true;
+     else delete pool.inheritedTotals;
      poolAllocations(pool,next.excludedSuffixes);
      stage([],next,updated);
      const key='family:'+family.id;
@@ -580,32 +584,71 @@ export function XmlTypes({mission,view,tools,set,problemsPage,reportCount,toEdit
    }catch(error){notify(String(error));}
  }
  const outside=[...checked].filter(n=>!matchingNames.has(n)).length;
- function bulk(){
-   const batch:Change[]=[],samples:string[]=[];
-   let skipped=0,stagedSet=configuration;
+ const editing=popup==='bulk'&&checked.size>0;
+ function chooseField(key:string){
+   setField(key);
+   operation('=');
+   setAmount(flags.includes(key)?'0':'');
+ }
+ function editSelection(key=field){
+   context(undefined);
+   open('');
+   chooseField(key);
+   show('bulk');
+ }
+ function checkRange(index:number,on:boolean,shift:boolean){
+   const start=shift?filtered.findIndex(r=>r.name===anchor.current):-1;
+   const targets=start<0||index<0?targetsForSelection(filtered[index]):
+     filtered.slice(Math.min(start,index),Math.max(start,index)+1).flatMap(target=>targetsForSelection(target));
+   const next=new Set(checked);
+   for(const target of targets)on?next.add(target.name):next.delete(target.name);
+   if(start<0||index<0)anchor.current=filtered[index]?.name??'';
+   select(next);
+   if(!next.size&&editing)show('');
+ }
+ const operations:Record<string,string>={'=':'Ustaw na','+':'Dodaj','-':lists.includes(field)?'Usuń':'Odejmij','up':'Zwiększ o %','down':'Zmniejsz o %'};
+ const percent=op==='up'||op==='down';
+ function calculate(before:number){
+   const value=Number(amount);
+   if(op==='=')return value;
+   if(percent)return Math.round(before*(100+(op==='up'?value:-value))/100);
+   return before+(op==='+'?value:-value);
+ }
+ function planBulk(){
+   const batch:Change[]=[];
+   const samples:{name:string;before:string;after:string}[]=[];
+   const skipped=new Map<string,number>();
+   const incomplete=new Set<TreeRow>();
+   let stagedSet=configuration,unchanged=0;
    const processed=new Set<string>();
+   function skip(reason:string){skipped.set(reason,(skipped.get(reason)??0)+1);}
+   if(numbers.includes(field)&&(!Number.isSafeInteger(+amount)||op!=='='&&+amount<0||op==='down'&&+amount>100))
+     throw Error('Podaj liczbę całkowitą'+(op==='down'?' od 0 do 100.':'.'));
    for(const r of rows){
      if(!checked.has(r.name))continue;
-     if(!enabled(r)){skipped++;continue;}
-     if(!r.active.length||r.duplicate){skipped++;continue;}
+     if(!enabled(r)){skip('Wyłączone warianty');continue;}
+     if(!r.active.length||r.duplicate){skip('Nieaktywne źródło lub duplikat');continue;}
      if(assigned.has(r.name.toLowerCase())){
        const group=tree.parents.get(r.name);
        if(['nominal','min'].includes(field)){
-         if(!group||group.duplicate||!group.children?.every(c=>!enabled(c)||checked.has(c.name))){skipped++;continue;}
+         if(!group||group.duplicate){skip('Niejednoznaczna rodzina');continue;}
          if(processed.has(group.name))continue;
          processed.add(group.name);
-         const before=+group.fields[field];
-         const updated=op==='='?+amount:op==='%'?Math.round(before*(1+Number(amount)/100)):before+(op==='+'?1:-1)*Number(amount);
-         try{
-           const plan=planBudget(group,{[field]:updated},stagedSet);
-           batch.push(...plan.batch);
-           stagedSet=plan.next;
-           samples.push(group.cells.Classname+' · suma '+field+': '+before+' → '+updated);
-         }catch(e){notify(String(e));return;}
+         if(group.children?.some(c=>enabled(c)&&!checked.has(c.name))){
+           incomplete.add(group);
+           continue;
+         }
+         const before=Number(group.fields[field]);
+         const updated=calculate(before);
+         if(updated===before){unchanged++;continue;}
+         const plan=planBudget(group,{[field]:updated},stagedSet);
+         batch.push(...plan.batch);
+         stagedSet=plan.next;
+         samples.push({name:group.cells.Classname+' · suma',before:String(before),after:String(updated)});
          continue;
        }
        if(!unlocked.has(r.name)&&(!group||group.duplicate||!group.children?.every(c=>!enabled(c)||checked.has(c.name)))){
-         skipped++;continue;
+         skip('Zablokowane warianty');continue;
        }
      }
      const before=r.fields[field];
@@ -615,10 +658,10 @@ export function XmlTypes({mission,view,tools,set,problemsPage,reportCount,toEdit
        if(op==='+')items.add(amount);else if(op==='-')items.delete(amount);
        if(op!=='=')v=[...items].join('|');
      }else if(op!=='='){
-       if(before==null||before==='-1'){skipped++;continue;}
-       v=String(op==='%'?Math.round(+before*(1+Number(amount)/100)):+before+(op==='+'?1:-1)*Number(amount));
+       if(before==null||before==='-1'){skip('Brak wartości lub wartość −1');continue;}
+       v=String(calculate(Number(before)));
      }
-     if(v===before)continue;
+     if(v===before){unchanged++;continue;}
      try{
        const c=change(r,field,v);
        if(['nominal','min'].includes(field)){
@@ -626,14 +669,17 @@ export function XmlTypes({mission,view,tools,set,problemsPage,reportCount,toEdit
          if(single)stagedSet=changeRowValues(view.report,stagedSet,single,{[field]:+v});
        }
        batch.push(c);
-       if(samples.length<5)samples.push(r.name+' '+(before??'—')+' → '+v);
-     }catch{skipped++;}
+       samples.push({name:r.name,before:before??'—',after:v});
+     }catch(error){skip(String(error));}
    }
-   const files=[...new Set(batch.map(c=>c.file))];
-   const skippedNote='Pominięto: '+skipped+(skipped?' (blokady, niepełne rodziny lub brak aktywnego pola).':'');
-   if(batch.length&&confirm(['Zaznaczono: '+checked.size+' · poza filtrem: '+outside,batch.length+' klas · '+skippedNote,...files,...samples].join('\n')))stage(batch,stagedSet);
-   else if(!batch.length)notify('Brak zmian · '+skippedNote);
+   const files=new Set(batch.map(c=>c.file));
+   return {batch,stagedSet,samples,files,skipped,unchanged,incomplete};
  }
+ function previewBulk(){
+   if(!editing||!amount)return null;
+   try{return planBulk();}catch(error){return String(error);}
+ }
+ const preview=previewBulk();
  function add(copy?:Entry){
    create({file:copy?.file??data!.files[0]??'',name:'',copy});
    open('');pick('');notify('');show('Dodaj');
@@ -694,7 +740,7 @@ export function XmlTypes({mission,view,tools,set,problemsPage,reportCount,toEdit
  <button id="xml-save" className="primary" disabled={disabled||!pending} onClick={()=>void save()} title={mission}>Zapisz XML misji</button></div>
  {targets.length>0&&<small className="xml-destination" title={[mission,...targets].join('\n')}>Folder: {mission} · Pliki: {targets.join(', ')}</small>}
  {message&&<div role="status" onClick={()=>notify('')}>{message}</div>}
- {popup&&popup!=='Dodaj'&&<SettingsPopup title={popup} close={()=>show('')}><div className="xmltools" data-tool={popup} role="region" aria-label={popup}>
+ {popup&&popup!=='bulk'&&popup!=='Dodaj'&&<SettingsPopup title={popup} close={()=>show('')}><div className="xmltools" data-tool={popup} role="region" aria-label={popup}>
  {popup==='Kolumny'&&<><select aria-label="Zestaw kolumn" value="" onChange={e=>layoutTo({...defaults,visible:presets[e.target.value]})}><option disabled value="">Zestaw kolumn…</option>{Object.keys(presets).map(p=><option key={p}>{p}</option>)}</select>
  {['Classname',...visible,...columns.slice(1).filter(k=>!visible.includes(k))].map((k,i)=><div key={k}><label><input type="checkbox" disabled={!i} checked={col.includes(k)} onChange={e=>layoutTo({...layout,visible:e.target.checked?[...visible,k]:visible.filter(v=>v!==k)})}/>{columnLabel(k)}</label>
  <input aria-label={'Szerokość w px: '+k} type="number" min={80} defaultValue={baseWidth(k)} key={baseWidth(k)}
@@ -723,13 +769,21 @@ export function XmlTypes({mission,view,tools,set,problemsPage,reportCount,toEdit
  <button onClick={()=>{open('');show('Filtry');}}>Filtry ({activeFilters.length})</button>
  <small>{activeFilters.map(([k,v])=>columnLabel(k)+' '+describeStatus(v)).join(' · ')}</small>
  <button onClick={()=>filterBy({})}>Wyczyść filtry</button></div>}
- {!!checked.size&&<div className="xmlbar">Zaznaczono {checked.size}, w tym poza filtrem: {outside}
- {!!outside&&<button onClick={()=>select(new Set([...checked].filter(n=>matchingNames.has(n))))}>Tylko widoczne</button>}{checked.size>1&&<button disabled={disabled||pending} onClick={()=>combine(checked)}>Połącz w rodzinę</button>}<button onClick={()=>select(new Set())}>Odznacz</button>
- <select aria-label="Parametr zbiorczy" value={field} onChange={e=>{setField(e.target.value);operation('=');setAmount(flags.includes(e.target.value)?'0':'');}}>{columns.slice(1,-2).map(f=><option key={f}>{f}</option>)}</select>
- <select aria-label="Operacja" value={op} onChange={e=>operation(e.target.value)}>{(flags.includes(field)||field===lists[0]?['=']:lists.includes(field)?['=','+','-']:['=','+','-','%']).map(o=><option key={o}>{o}</option>)}</select>
- {numbers.includes(field)?<input type="number" aria-label="Wartość operacji" value={amount} onChange={e=>setAmount(e.target.value)}/>:flags.includes(field)?<label><input aria-label={'Ustaw flagę '+field} type="checkbox" checked={amount==='1'} onChange={e=>setAmount(e.target.checked?'1':'0')}/>{amount==='1'?'Włącz':'Wyłącz'}</label>:<select aria-label="Wartość operacji" value={amount} onChange={e=>setAmount(e.target.value)}><option value="">Wybierz</option>{(data.options[field]??['0','1']).map(v=><option key={v}>{v}</option>)}</select>}
- <button disabled={!amount} onClick={bulk}>Podgląd operacji</button></div>}
- <div className="xmlbody" data-detail={!!row||creating}><div className="xmlgrid" aria-label="Klasy i rodziny z XML" role="region" ref={viewport} onScroll={e=>move(e.currentTarget.scrollTop)}>
+ {menu&&<div className="bulk-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)context(undefined);}} onContextMenu={e=>{e.preventDefault();context(undefined);}}>
+   <button autoFocus style={{left:menu.x,top:menu.y}} onBlur={()=>context(undefined)}
+    onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();context(undefined);}}}
+    onClick={()=>{select(menu.names);editSelection(menu.key||field);}}>
+    {menu.key?'Edytuj '+menu.key:'Edytuj zaznaczone'} ({menu.names.size})…
+   </button>
+ </div>}
+ {!!checked.size&&<div className="xmlbar bulk-bar">
+   <strong>{checked.size} zaznaczonych{!!outside&&' · '+outside+' poza filtrem'}</strong>
+   {!!outside&&<button onClick={()=>{select(new Set([...checked].filter(n=>matchingNames.has(n))));if(outside===checked.size)show('');}}>Tylko widoczne</button>}
+   {!editing&&<button onClick={()=>editSelection()}>Edytuj zaznaczone</button>}
+   {checked.size>1&&<button disabled={disabled||pending} onClick={()=>combine(checked)}>Połącz w rodzinę</button>}
+   <Tool icon="close" label="Odznacz" onClick={()=>{select(new Set());anchor.current='';if(editing)show('');}}/>
+ </div>}
+ <div className="xmlbody" data-detail={!!row||creating||editing}><div className="xmlgrid" aria-label="Klasy i rodziny z XML" role="region" ref={viewport} onScroll={e=>move(e.currentTarget.scrollTop)}>
  <div style={{width:col.reduce((a,k)=>a+width(k),0),height:38*(filtered.length+1),position:'relative'}}>
  {[-1,...filtered.slice(start,start+70).map((_,i)=>start+i)].map(i=>{
  const r=filtered[i];
@@ -749,15 +803,20 @@ export function XmlTypes({mission,view,tools,set,problemsPage,reportCount,toEdit
    if(!dropTarget||!child)return;
    if(dropTarget.children)membership(dropTarget,child,true);
    else createPair(dropTarget,child);
- }} style={i<0?{position:'sticky',top:0,zIndex:3}:{position:'absolute',top:38*(i+1)}} data-kind={!r?'header':r.children?'family':r.parent?'variant':'single'} className={'xmlrow '+(r?.name===focus?'focus':'')} onClick={()=>{if(r){show('');open(r.name);pick('');}}} onKeyDown={e=>{if(r&&e.target===e.currentTarget&&e.key==='Enter'){show('');open(r.name);pick('');}}} tabIndex={r?0:undefined}>
+ }} style={i<0?{position:'sticky',top:0,zIndex:3}:{position:'absolute',top:38*(i+1)}} data-checked={count>0} data-kind={!r?'header':r.children?'family':r.parent?'variant':'single'} className={'xmlrow '+(r?.name===focus?'focus':'')} onClick={()=>{if(r&&!editing){show('');open(r.name);pick('');}}} onKeyDown={e=>{if(r&&e.target===e.currentTarget&&e.key==='Enter'){show('');open(r.name);pick('');}}} tabIndex={r?0:undefined}>
  {col.map((k,j)=>{
  const pin=!j||layout.pinned.includes(k);
  const invalid=r?.issues.some(item=>item.keys.includes(k));
  const raw=r?.cells[k]??'—';
  const v=flags.includes(k)?raw==='1'?'Tak':raw==='0'?'Nie':raw:raw;
  const issueText=r?.issues.filter(item=>item.keys.includes(k)).map(item=>item.message).join(' · ');
- return <div key={k} className={!j?'identity-cell':undefined} style={{width:width(k),position:pin?'sticky':'relative',left:pin?col.slice(0,j).reduce((a,c)=>a+width(c),0):undefined,zIndex:pin?1:0}} title={issueText||(r?v:tips[k])} data-invalid={invalid||undefined}>
- {!j&&<input type="checkbox" aria-label={r?'Zaznacz '+r.cells.Classname:'Zaznacz wyniki'} ref={el=>{if(el)el.indeterminate=count>0&&count<selection.length;}} checked={!!count&&count===selection.length} onClick={e=>e.stopPropagation()} onChange={e=>{const next=new Set(checked);for(const x of selection)e.target.checked?next.add(x.name):next.delete(x.name);select(next);}}/>}
+ return <div key={k} onContextMenu={e=>{
+   if(!r||!selection.length)return;
+   e.preventDefault();
+   const names=count===selection.length?checked:new Set(selection.map(c=>c.name));
+   context({names,key:columns.slice(1,-2).includes(k)?k:'',x:Math.max(4,Math.min(innerWidth-284,e.clientX)),y:Math.min(innerHeight-60,e.clientY)});
+ }} className={!j?'identity-cell':undefined} style={{width:width(k),position:pin?'sticky':'relative',left:pin?col.slice(0,j).reduce((a,c)=>a+width(c),0):undefined,zIndex:pin?1:0}} title={issueText||(r?v:tips[k])} data-invalid={invalid||undefined}>
+ {!j&&<input type="checkbox" aria-label={r?'Zaznacz '+r.cells.Classname:'Zaznacz wyniki'} ref={el=>{if(el)el.indeterminate=count>0&&count<selection.length;}} checked={!!count&&count===selection.length} onClick={e=>e.stopPropagation()} onChange={e=>checkRange(i,e.target.checked,(e.nativeEvent as MouseEvent).shiftKey)}/>}
  {!j&&owner&&r&&<Tool icon="power" label={(enabled(r)?'Wyłącz ':'Włącz ')+r.name} aria-pressed={enabled(r)} disabled={disabled} onClick={e=>{e.stopPropagation();membership(owner,r,!enabled(r));}}/>}
  {!j&&member&&enabled(r)&&<Tool icon={unlocked.has(r.name)?'unlock':'lock'} label={(unlocked.has(r.name)?'Zablokuj ':'Odblokuj ')+r.name}
  aria-pressed={unlocked.has(r.name)} onClick={e=>{e.stopPropagation();toggleLock(r.name);}}/>}
@@ -772,7 +831,47 @@ export function XmlTypes({mission,view,tools,set,problemsPage,reportCount,toEdit
  r?<><span className={!j&&r.parent?'nested':!j&&r.children?'family-name':''} onDoubleClick={()=>{if(numbers.includes(k))requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('aside input[aria-label="'+k+'"]')?.select());}}>{!j&&r.changed&&<i className="change-dot" aria-label="Zmieniono"/>}{v}</span>{!j&&r.children&&<small className="variant-count">({r.children.length})</small>}</>:<button onClick={()=>{reverse(k===sort&&!desc);sortBy(k);}}>{columnLabel(k)}{sort===k&&<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" className={desc?'sort-down':'sort-up'}><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>}</button>}</div>;
  })}</div>;
  })}</div></div>
-  {popup==='Dodaj'&&creation&&<aside style={{width:layout.panel}}><div className="xmlheading"><strong>Nowa klasa</strong></div><form className="new-type" onSubmit={e=>{e.preventDefault();insert();}}>
+  {editing&&<aside className="bulk-panel" style={{width:layout.panel}}>
+  <div className="xmlheading"><button onClick={()=>show('')}>Lista</button><strong>Edycja zbiorcza</strong></div>
+  <div className="bulk-fields">
+   <label>Pole<select value={field} onChange={e=>chooseField(e.target.value)}>{columns.slice(1,-2).map(key=><option key={key}>{key}</option>)}</select></label>
+   {!flags.includes(field)&&field!==lists[0]&&<label>Operacja<select value={op} onChange={e=>operation(e.target.value)}>
+    {(lists.includes(field)?['=','+','-']:Object.keys(operations)).map(key=><option key={key} value={key}>{operations[key]}</option>)}
+   </select></label>}
+   {numbers.includes(field)?<label>Wartość<span><input type="number" step={1} min={op==='='&&field.startsWith('quant')?-1:0} max={op==='down'?100:undefined} value={amount} onChange={e=>setAmount(e.target.value)}/>{percent&&' %'}</span></label>:
+    flags.includes(field)?<label><input type="checkbox" checked={amount==='1'} onChange={e=>setAmount(e.target.checked?'1':'0')}/>{amount==='1'?'Włącz':'Wyłącz'}</label>:
+    <label>Wartość<select value={amount} onChange={e=>setAmount(e.target.value)}><option value="">Wybierz</option>{data.options[field]?.map(v=><option key={v}>{v}</option>)}</select></label>}
+  </div>
+  {!amount&&<p>Wybierz wartość, aby zobaczyć podgląd.</p>}
+  {typeof preview==='string'?<p role="alert">{preview}</p>:preview&&<>
+    <div className="bulk-summary" aria-live="polite">
+      <strong>Podgląd · {preview.samples.length} zmian</strong>
+      <small>Bez zmian: {preview.unchanged} · Pliki: {preview.files.size}</small>
+    </div>
+    {[...preview.skipped].map(([reason,n])=><p key={reason}>{reason} · {n}</p>)}
+    {!!preview.incomplete.size&&<div className="bulk-incomplete">
+      {[...preview.incomplete].map(group=><p key={group.name}>{group.cells.Classname} · zaznaczono {group.children!.filter(c=>enabled(c)&&checked.has(c.name)).length} z {group.children!.filter(enabled).length} aktywnych. Pominięto budżet.</p>)}
+      <button onClick={()=>{
+        const next=new Set(checked);
+        for(const group of preview.incomplete)for(const child of group.children!)if(enabled(child))next.add(child.name);
+        select(next);
+      }}>Zaznacz całe rodziny</button>
+    </div>}
+    {!!preview.samples.length&&<>
+      <div className="bulk-preview">
+       <table><thead><tr><th>Rodzina / klasa</th><th>Przed</th><th>Po</th></tr></thead>
+       <tbody>{preview.samples.slice(0,100).map(sample=><tr key={sample.name}><td>{sample.name}</td><td>{sample.before}</td><td>{sample.after}</td></tr>)}</tbody></table>
+      </div>
+      {preview.samples.length>100&&<small>Pokazano pierwsze 100 z {preview.samples.length} zmian.</small>}
+      <details><summary>Pliki docelowe ({preview.files.size})</summary>{[...preview.files].map(file=><small key={file}>{file}</small>)}</details>
+      <footer>
+       {!!outside&&<p>Zakres obejmuje {outside} klas poza filtrem.</p>}
+       <button className="primary" onClick={()=>{stage(preview.batch,preview.stagedSet);show('');setAmount('');notify('');}}>Zastosuj do zaznaczonych ({preview.samples.length})</button>
+      </footer>
+    </>}
+  </>}
+ </aside>}
+ {popup==='Dodaj'&&creation&&<aside style={{width:layout.panel}}><div className="xmlheading"><strong>Nowa klasa</strong></div><form className="new-type" onSubmit={e=>{e.preventDefault();insert();}}>
  <label>Nazwa klasy <input autoFocus required placeholder="np. M4A1_Tan" value={creation.name} onChange={e=>create({...creation,name:e.target.value})}/></label>
  {creation.copy&&<p>Kopia klasy {creation.copy.name}</p>}<label>Plik docelowy<select aria-label="Plik docelowy" required value={creation.file} onChange={e=>create({...creation,file:e.target.value})}>{data.files.map(f=><option key={f}>{f}</option>)}</select></label>
  <button className="primary">Dodaj do zmian</button><button type="button" onClick={()=>show('')}>Anuluj</button></form></aside> }
