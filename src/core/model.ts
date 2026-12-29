@@ -83,7 +83,8 @@ export interface ProjectView { report: MissionReport; state: ProjectState }
 export interface Progress { phase: string; done: number; total: number }
 export interface AreaCell { column: number; row: number; usage: string[]; value: string[]; usageMask: number; valueMask: number; unknownUsage: number; unknownValue: number; usageByte: number; valueByte: number }
 export interface AtlasBridge {
-  checkUpdates(): Promise<void>;
+  checkUpdates(step: 'check' | 'download'): Promise<string>;
+  openReleases(): Promise<void>;
   projectLocation(): Promise<{ project?: string; mission?: string }>;
   restoreProject(): Promise<ProjectView | null>;
   refreshMission(state: ProjectState): Promise<(ProjectView & { summary: import('./refresh').RefreshSummary }) | null>;

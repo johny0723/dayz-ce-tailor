@@ -1,7 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { AtlasBridge, EconomySet, ProjectState, Progress } from '../core/model';
 const bridge: AtlasBridge = {
-  checkUpdates: () => ipcRenderer.invoke('atlas:check-updates'),
+  checkUpdates: step => ipcRenderer.invoke('atlas:check-updates', step),
+  openReleases: () => ipcRenderer.invoke('atlas:open-releases'),
   projectLocation: () => ipcRenderer.invoke('atlas:project-location'),
   restoreProject: () => ipcRenderer.invoke('atlas:restore-project'),
   refreshMission: state => ipcRenderer.invoke('atlas:refresh',state),

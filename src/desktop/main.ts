@@ -1,6 +1,6 @@
 import { installTray } from './tray';
 import { recentEvents,recordEvent } from '../core/activity';
-import { app, BrowserWindow, dialog, ipcMain, protocol, net } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, protocol, net, shell } from 'electron';
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -337,17 +337,18 @@ app.whenReady().then(async () => {
     return net.fetch(pathToFileURL(file).href);
   });
   register('check-updates', checkUpdates);
+  register('open-releases', async () => {
+    await shell.openExternal('https://github.com/johny0723/dayz-ce-tailor/releases/latest');
+  });
   await createWindow();
 });
 
+let availableVersion: string | undefined;
 let updating = false;
 
-async function checkUpdates() {
-  if (updating) return;
-  if (!app.isPackaged || process.platform !== 'win32') {
-    dialog.showErrorBox('CE Tailor', 'Aktualizacje są dostępne w zainstalowanej wersji Windows.');
-    return;
-  }
+async function checkUpdates(step: 'check' | 'download') {
+  if (updating) throw new Error('Aktualizacja jest w toku.');
+  if (!app.isPackaged || process.platform !== 'win32') return 'manual';
 
   updating = true;
   try {
@@ -357,31 +358,21 @@ async function checkUpdates() {
     if (!autoUpdater.listenerCount('error')) {
       autoUpdater.on('error', error => console.warn('Update failed', error));
     }
-    const result = await autoUpdater.checkForUpdates();
-    if (!result) throw new Error('Brak odpowiedzi');
-    if (!result.isUpdateAvailable) {
-      await dialog.showMessageBox(window, { message: 'CE Tailor ' + app.getVersion() + ' jest aktualny.' });
-      return;
+    if (step === 'check') {
+      availableVersion = undefined;
+      const result = await autoUpdater.checkForUpdates();
+      if (!result) throw new Error('Brak odpowiedzi');
+      if (!result.isUpdateAvailable) return 'current';
+      availableVersion = result.updateInfo.version;
+      return result.updateInfo.version;
     }
-    const confirm = await dialog.showMessageBox(window, {
-      message: 'Pobrać CE Tailor ' + result.updateInfo.version + '?',
-      buttons: ['Pobierz', 'Anuluj'],
-      defaultId: 1,
-      cancelId: 1
-    });
-    if (confirm.response !== 0) return;
-    await autoUpdater.downloadUpdate();
-    const install = await dialog.showMessageBox(window, {
-      message: 'Aktualizacja jest gotowa do instalacji.',
-      detail: 'Przed restartem zapisz zmiany. Aby wrócić do aktualizacji, wybierz ponownie Check updates.',
-      buttons: ['Zainstaluj i uruchom ponownie', 'Później'],
-      defaultId: 1,
-      cancelId: 1
-    });
-    if (install.response === 0) autoUpdater.quitAndInstall(false, true);
-  } catch (error) {
-    console.warn('Update failed', error);
-    dialog.showErrorBox('CE Tailor', 'Aktualizacja nie powiodła się. Sprawdź połączenie z GitHub i spróbuj ponownie.');
+    if (step === 'download' && availableVersion) {
+      await autoUpdater.downloadUpdate();
+      availableVersion = undefined;
+      autoUpdater.quitAndInstall(true, true);
+      return 'installing';
+    }
+    throw new Error('Sprawdź wersję ponownie.');
   } finally {
     updating = false;
   }

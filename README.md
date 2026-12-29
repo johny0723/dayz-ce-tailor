@@ -20,7 +20,7 @@ CE Tailor pozwala administratorom serwerów DayZ zmieniać warianty lootu przed 
 3. Sprawdź podgląd. W **Harmonogramie rotacji** ustaw godziny restartów, strefę czasową i wyprzedzenie zapisu.
 4. Kliknij **Uruchom rotację**. Możesz zamknąć okno aplikacji. Komputer i proces rotacji muszą działać w chwili zapisu.
 
-**Aktualizacje** sprawdzisz ręcznie przez **Projekt → Check updates**. Pobieranie i instalację zatwierdzasz osobno.
+**Aktualizacje** sprawdzisz ręcznie przyciskiem **Check updates** obok numeru wersji. Po zatwierdzeniu aplikacja pobierze i zainstaluje aktualizację, a następnie uruchomi się ponownie.
 
 ## Uruchomienie ze źródeł
 
@@ -36,7 +36,7 @@ npm start
 
 Projekt rozwija [johny0723](https://github.com/johny0723). Błędy i propozycje zmian zgłaszaj w [GitHub Issues](https://github.com/johny0723/dayz-ce-tailor/issues).
 
-### 🤖 AI Slop License™ — edycja Czarnoruś
+### 🤖 AI Slop License
 
 Kod na [licencji MIT](LICENSE). Możesz go używać, przerabiać i sprzedawać, zachowując informację o prawach autorskich i treść licencji w kopiach lub istotnych częściach kodu.
 

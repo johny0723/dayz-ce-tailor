@@ -36,6 +36,16 @@ function RotationIndicator({project}:{project?:string}) {
 
 export function App(){
   const bridge=window.atlas;
+  const [updateStatus, setUpdateStatus] = useState('');
+  async function runUpdate(step: 'check' | 'download') {
+    if (!bridge) return;
+    setUpdateStatus({check:'checking', download:'downloading'}[step]);
+    try {
+      setUpdateStatus(await bridge.checkUpdates(step));
+    } catch {
+      setUpdateStatus('failed');
+    }
+  }
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [view,setView]=useState<ProjectView>(),[location,setLocation]=useState<Location>({});
   const [page,setPage]=useState<'editor'|'schedule'>('editor'),[selected,setSelected]=useState('');
@@ -116,8 +126,25 @@ export function App(){
             <button disabled={busy||saving} onClick={()=>void load('project')}>Otwórz projekt…</button><button disabled={busy||saving} onClick={()=>void load('mission')}>Nowy projekt z misji…</button><h3>Bieżący projekt</h3><button disabled={busy||saving} onClick={()=>void save(true)}>Zapisz jako…</button><button disabled={busy||saving} onClick={()=>void refresh()}>Wczytaj zmiany z misji</button>
           </div>
         </dialog>
-      </details>}<small className="version">{version}</small></div>
+      </details>}
+        {bridge && <button disabled={busy || saving || !!updateStatus} onClick={() => void runUpdate('check')}>Check updates</button>}
+        <small className="version">{version}</small></div>
     </header>
+    {bridge && updateStatus && <section className="feedback" aria-label="Aktualizacje CE Tailor">
+      <div role="status">{({
+        checking: 'Sprawdzanie dostępności aktualizacji…',
+        downloading: 'Pobieranie aktualizacji…',
+        installing: 'Uruchamianie instalatora…',
+        manual: 'Uruchomiono wersję deweloperską lub system inny niż Windows. Aby korzystać z aktualizacji, pobierz instalator EXE i uruchom zainstalowany CE Tailor na Windows.',
+        current: 'Masz najnowszą wersję CE Tailor.',
+        failed: 'Nie udało się zaktualizować aplikacji. Sprawdź połączenie z GitHub i spróbuj ponownie.'
+      } as Record<string,string>)[updateStatus] ?? ('Dostępna wersja CE Tailor ' + updateStatus + (dirty || saveFailed ? '. Zapisz projekt przed aktualizacją.' : '. Po pobraniu aplikacja zainstaluje aktualizację i uruchomi się ponownie.'))}</div>
+      <div className="actions">
+        {updateStatus === 'manual' && <button onClick={() => void bridge.openReleases().catch(() => setUpdateStatus('failed'))}>Otwórz GitHub Releases</button>}
+        {/^[0-9]/.test(updateStatus) && <button disabled={busy || saving || dirty || saveFailed} onClick={() => void runUpdate('download')}>Zaktualizuj i uruchom ponownie</button>}
+        {!['checking','downloading','installing'].includes(updateStatus) && <button onClick={() => setUpdateStatus('')}>Zamknij</button>}
+      </div>
+    </section>}
     {view&&<nav className="main-tabs" aria-label="Główna nawigacja"><button aria-current={page==='editor'?'page':undefined} onClick={()=>setPage('editor')}>Rodziny i klasy</button><button aria-current={page==='schedule'?'page':undefined} onClick={()=>setPage('schedule')}>Harmonogram rotacji</button>{page==='editor'&&<RotationIndicator project={location.project}/> }</nav>}
     <main className="rotation-main">
       {busy&&<div className="feedback" role="status"><div><strong>{progress?.phase??'Otwieranie projektu…'}</strong>{progress&&progress.total>0&&<progress value={progress.done} max={progress.total}/>}</div><button onClick={()=>void bridge?.cancel()}>Anuluj</button></div>}
@@ -128,13 +155,11 @@ export function App(){
         <p>Ustal liczebność przedmiotów i sprawdź podział między warianty. W harmonogramie wybierzesz, kiedy zapisać rotację do XML misji.</p>
         <div className="entry-options">
           <button disabled={busy||!bridge} onClick={()=>void load('mission')}>
-            <strong>Wybierz folder misji</strong>
+            <strong>Wybierz folder misji</strong></button>
             <span>Zacznij od folderu zawierającego cfgeconomycore.xml</span>
-          </button>
           <button disabled={busy||!bridge} onClick={()=>void load('project')}>
-            <strong>Otwórz projekt</strong>
+            <strong>Otwórz projekt</strong></button>
             <span>Wróć do rodzin i ustawień zapisanych w CE Tailor</span>
-          </button>
         </div>{!bridge&&<p className="muted">Uruchom wersję desktopową, aby pracować na plikach misji.</p>}</div></section>:current&&<>
         {page==='editor'?<><div className="view-title"><div><h1>Rodziny i klasy</h1><p>Kliknij nazwę, aby sprawdzić podział. Zaznacz kilka pozycji, aby je połączyć.</p></div><div className="actions"><button disabled={busy||!available.length} onClick={()=>{setChosen(available.map(a=>a.key));setSuggestions(true);}}>Znajdź rodziny{available.length?` (${number(available.length)})`:''}</button></div></div><RotationEditor report={view.report} state={view.state} set={current} disabled={busy||saving} onCreate={createFamilies} onReload={id=>void save(false,id)} onChange={update} onSetChange={updateSet}/></>:<RotationSchedule onRename={name=>updateSet({...current,name})} set={current} location={location} dirty={dirty} save={()=>save()}/>}
       </>}
