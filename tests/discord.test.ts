@@ -56,6 +56,26 @@ test('Discord groups changes, persists throttling and leases a release once',asy
   assert.match(bodies[1],/<t:\d+:f>/);
   assert(!bodies[1].includes(event.release));
   assert.equal((await configure(dir,dir,dir,'status'))?.pending,0);
+  await configure(dir,dir,dir,'attachments');
+  const {mkdirSync,writeFileSync}=await import('node:fs');
+  const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
+  const xml='<types/>';
+  const files={'types.xml':hash(xml)};
+  const release=hash(JSON.stringify(Object.entries(files)));
+  mkdirSync(path.join(dir,'cycles'));
+  mkdirSync(path.join(dir,'objects'));
+  writeFileSync(path.join(dir,'objects',hash(xml)),xml);
+  writeFileSync(path.join(dir,'cycles',hash('cycle')+'.json'),JSON.stringify({
+    cycle:'cycle',release,status:'committed',files,changes:[{path:'types.xml',after:hash(xml)}]
+  }));
+  recordDeployment(dir,{...event,cycle:'cycle',release});
+  let attachment:unknown;
+  await deliver(async(_,options)=>{
+    attachment=options?.body;
+    return new Response(null,{status:204});
+  },read);
+  assert(attachment instanceof FormData);
+  assert.equal(await (attachment.get('files[0]') as File).text(),xml);
   await configure(dir,dir,dir,'test');
   await configure(dir,dir,dir,'test');
   assert.equal((await configure(dir,dir,dir,'status'))?.pending,1);

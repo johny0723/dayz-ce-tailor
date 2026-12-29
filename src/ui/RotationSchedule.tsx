@@ -100,9 +100,12 @@ export function RotationSchedule({set,location,dirty,save,onRename}:{onRename:(n
       </div>
       {discord&&<div className="discord-options">
         <p>Ostatnia wysyłka {discord.last?eventTime(discord.last):'—'} · W kolejce {discord.pending}</p>
-        <label><input type="checkbox" checked={discord.plans} onChange={()=>report('plans')}/>Zmiany planu</label>
-        <label><input type="checkbox" checked={discord.deploy} onChange={()=>report('deploy')}/>Zapisy XML</label>
-        {discord.deploy&&<label><input type="checkbox" checked={discord.attachments} onChange={()=>report('attachments')}/>Dołącz zmienione pliki XML</label>}
+        <div className="discord-notifications">
+          <strong>Kiedy wysłać powiadomienie na Discord?</strong>
+          <label><input type="checkbox" checked={discord.plans} onChange={()=>report('plans')}/>Po zapisaniu zmian w harmonogramie rotacji</label>
+          <label><input type="checkbox" checked={discord.deploy} onChange={()=>report('deploy')}/>Po zapisaniu plików CE w folderze misji (ręcznie lub automatycznie)</label>
+          {discord.deploy&&<label className="discord-attachment"><input type="checkbox" checked={discord.attachments} onChange={()=>report('attachments')}/>Dołącz do wiadomości zmienione pliki XML</label>}
+        </div>
         <button disabled={discord.paused||discord.pending>0} onClick={()=>report('test')}>{discord.pending?'Oczekiwanie na wysyłkę…':'Wyślij test'}</button>
         {!!discord.failed&&<button onClick={()=>report('retry')}>Ponów wysyłkę ({discord.failed})</button>}
         {discord.failure&&<p role="alert" className="error-text">{discord.failure}</p>}
