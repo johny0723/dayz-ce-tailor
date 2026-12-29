@@ -32,7 +32,7 @@ Zapis projektu nie aktualizuje XML misji. To osobna czynność automatu rotacji.
 Przy pierwszym zapisie lub przez **Projekt → Zapisz jako…** wskaż folder misji. Aplikacja zapisze projekt w podkatalogu `.dayz-ce-tailor/`:
 
 ```text
-thelastalive.chernarusplus/
+example.chernarusplus/
   db/types.xml
   cfgeconomycore.xml
   .dayz-ce-tailor/
@@ -59,7 +59,7 @@ Przycisk „Wstaw dwa bliskie terminy testowe” ustawia godziny w formularzu; s
 
 CE Tailor przygotowuje XML, a serwer restartuje obecny program administratora. Nie potwierdza faktycznego restartu ani wczytania plików przez grę. Podział zachowuje sumy konfiguracji, ale nie tworzy wspólnego licznika CE ani twardego limitu rodziny w świecie. Istniejące przedmioty pozostają w persistence. Losowanie może powtórzyć poprzedni skład.
 
-Każdy zapis korzysta z kopii, dziennika i kontroli hashy. Obca zmiana plików blokuje nadpisanie. Szczegóły mechanizmu: [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Każdy zapis korzysta z kopii, dziennika i kontroli hashy. Obca zmiana plików blokuje nadpisanie.
 
 ## Plik rotacji i Git
 
@@ -83,9 +83,7 @@ npm run check
 npm run test:desktop
 ```
 
-Test desktopowy uruchamia ukryty Electron z osobnym profilem. Sprawdza pierwszy zapis, autosave i Ctrl+S bez kolejnych dialogów, jawny „Zapisz jako”, przywracanie projektu, tworzenie rodzin, budżety, wykluczenia oraz rzeczywisty zapis automatu na izolowanej misji. Do kontroli gęstości interfejsu może otworzyć `projects/TLA` tylko do odczytu. Artefakty: `.artifacts/rotation-workspace-*`.
-
-Format projektu SQLite v2 i istniejące konfiguracje są zachowane. Podstawowe operacje CLI oraz wcześniejsza dokumentacja architektury pozostają w repozytorium. Aktualny zakres UX opisuje [ROTATION_WORKSPACE.md](ROTATION_WORKSPACE.md).
+Test desktopowy uruchamia ukryty Electron z osobnym profilem. Sprawdza pierwszy zapis, autosave i Ctrl+S bez kolejnych dialogów, jawny „Zapisz jako”, przywracanie projektu, tworzenie rodzin, budżety, wykluczenia oraz rzeczywisty zapis automatu na izolowanej misji. Artefakty: `.artifacts/rotation-workspace-*`.
 
 ## Publikacja wydania
 
