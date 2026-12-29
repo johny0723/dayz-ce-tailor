@@ -33,7 +33,9 @@ export async function queueAgentCommand(config: AgentConfig,operation: 'restart'
   await mkdir(directory,{ recursive: true }); await assertNoLink(directory);
   const id = randomUUID(); await atomicJson(path.join(directory,id+'.json'),{ id,operation,setId }); return id;
 }
+import {startSender} from './discord';
 export async function runAgent(configFile: string,once = false): Promise<void> {
+  if(!once)startSender();
   const config = await readAgentConfig(configFile);
   await assertSeparate(config.target,config.workspace); await assertProjectLocation(config.target,config.project);
   await mkdir(config.workspace,{ recursive: true }); await assertNoLink(config.workspace);

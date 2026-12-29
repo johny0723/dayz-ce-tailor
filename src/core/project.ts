@@ -1,3 +1,4 @@
+import { recordPlan } from './discord';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdir, readFile, writeFile, lstat, readdir, rename, rm, rmdir,copyFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
@@ -160,12 +161,15 @@ async function writeProject(directory: string, snapshot: Snapshot, state: Projec
     if (version && !['1','2'].includes(version.value)) throw new Error('Projekt wymaga nowszej aplikacji.');
     db.exec('BEGIN IMMEDIATE');
     const put = db.prepare('INSERT OR REPLACE INTO metadata(key,value) VALUES (?,?)');
+    const revision=Number(db.prepare("SELECT value FROM metadata WHERE key='revision'").get()?.value??0)+1;
+    put.run('revision',String(revision));
     put.run('version','2'); put.run('state',JSON.stringify(state));
     if (live) db.exec('DELETE FROM sources');
     const insert = db.prepare('INSERT OR REPLACE INTO sources(snapshot,path,hash) VALUES (?,?,?)');
     for (const source of stored) {options.signal?.throwIfAborted();insert.run(state.snapshot,source.path,source.hash);}
     operationProgress(options,'Zatwierdzanie projektu',written,stored.length);
     db.exec('COMMIT');
+    recordPlan(directory,revision,state);
   } catch (error) { try { db.exec('ROLLBACK'); } catch { /* transaction may not have started */ } throw error; }
   finally { db.close(); }
 }
@@ -181,6 +185,7 @@ export async function openProject(directory: string,options:OperationOptions={})
     if (!version || !['1','2'].includes(version.value)) throw new Error('Nieobsługiwana wersja formatu projektu.');
     const record = db.prepare('SELECT value FROM metadata WHERE key=?').get('state') as { value: string };
     state = JSON.parse(record.value);
+    recordPlan(directory,Number(db.prepare("SELECT value FROM metadata WHERE key='revision'").get()?.value??0),state);
     if (version.value === '1') state = { ...state,version: 2 };
     rows = db.prepare('SELECT path,hash FROM sources WHERE snapshot=? ORDER BY path').all(state.snapshot) as unknown as typeof rows;
     if (!rows.length && !(await embeddedMission(directory))) throw Error('Brak plik\u00f3w misji projektu.');

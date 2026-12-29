@@ -1,6 +1,6 @@
 import { readFile,open,rename,rm } from 'node:fs/promises';
 import path from 'node:path';
-import { recordEvent } from './activity';
+import { recordEvent,recoverReports } from './activity';
 import { randomUUID } from 'node:crypto';
 import type { AgentConfig,AgentStatus } from './agent';
 import type { EconomySet } from './model';
@@ -45,7 +45,7 @@ const noProcess: ServerController = {
 export async function applyRotationNow(config: Pick<AgentConfig,'project'|'target'|'workspace'>,setId:string,confirmBaseline?: (message:string)=>Promise<boolean>) {
   try {
     const result=await applyManual(config,setId,confirmBaseline);
-    await recordEvent(config,{kind:'manual',message:'Ręcznie · zmienione pliki: '+result.changedFiles,cycle:result.cycle,release:result.release});
+    await recordEvent(config,{kind:'manual',setName:result.setName,message:'Ręcznie · zmienione pliki: '+result.changedFiles,cycle:result.cycle,release:result.release});
     return result;
   } catch (error) {
     await recordEvent(config,{kind:'error',message:'Zapis ręczny: '+(error instanceof Error?error.message:String(error))});
@@ -64,12 +64,12 @@ async function applyManual(config: Pick<AgentConfig,'project'|'target'|'workspac
   // user action authorizes a configuration write outside the scheduled window.
   const manager = new DeploymentManager(config.workspace,config.target,noProcess,undefined,{ project:state,assertWindow: async () => {} });
   try {
-    return await manager.deploy(snapshot,set,cycle);
+    return {...await manager.deploy(snapshot,set,cycle),setName:selected.name};
   } catch (error) {
     if (!(error instanceof BaselineConflict) || !confirmBaseline) throw error;
     if (!await confirmBaseline(error.message)) throw new Error('Anulowano zapis XML.');
     await manager.acceptImportedBaseline(snapshot);
-    return manager.deploy(snapshot,set,cycle);
+    return {...await manager.deploy(snapshot,set,cycle),setName:selected.name};
   }
 }
 export async function rotationTick(config: AgentConfig,clock: () => Date = () => new Date(),onPrepare?: (nextRotation:AgentStatus['nextRotation'])=>Promise<void>): Promise<Partial<AgentStatus>> {
@@ -105,10 +105,11 @@ export async function rotationTick(config: AgentConfig,clock: () => Date = () =>
   const result = await manager.deploy(snapshot,{...draw.set,snapshot:snapshot.report.snapshot},draw.cycle);
   draw = { ...draw,completed: true,release: result.release };
   await save(drawFile,draw);
-  await recordEvent(config,{kind:'scheduled',message:'XML na restart '+draw.restartAt+' · zmienione pliki: '+result.changedFiles,cycle:draw.cycle,release:result.release});
+  await recordEvent(config,{kind:'scheduled',setName:draw.set.name,message:'XML na restart '+draw.restartAt+' · zmienione pliki: '+result.changedFiles,cycle:draw.cycle,release:result.release});
   return { ...observation,error: undefined,lastCycle: draw.cycle,preparedRotation: { restartAt: draw.restartAt,release: result.release,setId: draw.set.id },deployed: { release: result.release,setId: draw.set.id,snapshot: snapshot.report.snapshot } };
 }
 export async function runRotationAgent(config: AgentConfig,configFile: string,once: boolean): Promise<void> {
+  await recoverReports(config.project,config.workspace);
   const statusFile = path.join(config.workspace,'status.json'),commandDir = path.join(config.workspace,'commands');
   const { mkdir,readdir } = await import('node:fs/promises');
   await mkdir(commandDir,{ recursive: true }); await assertNoLink(commandDir);

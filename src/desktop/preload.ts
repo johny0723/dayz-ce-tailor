@@ -19,6 +19,7 @@ const bridge: AtlasBridge = {
   analyzeType: (typeId,set) => ipcRenderer.invoke('atlas:analyze-type',typeId,set),
   groupPoints: groupId => ipcRenderer.invoke('atlas:group-points',groupId),
   rotationEvents: setId => ipcRenderer.invoke('atlas:rotation-events',setId),
+  discord:(...args)=>ipcRenderer.invoke('atlas:discord',...args),
   deploymentSettings: () => ipcRenderer.invoke('atlas:deployment-settings'),
   configureDeployment: config => ipcRenderer.invoke('atlas:configure-deployment',config),
   applyRotationNow: (setId,target) => ipcRenderer.invoke('atlas:apply-rotation-now',setId,target),

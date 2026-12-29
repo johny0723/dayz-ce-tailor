@@ -101,6 +101,7 @@ export interface AtlasBridge {
   analyzeType(typeId: string,set?: EconomySet): Promise<SpatialAnalysis>;
   groupPoints(groupId: string): Promise<{ points: WorldPoint[]; problems: string[] }>;
   rotationEvents(setId:string): Promise<import('./activity').RotationEvent[]>;
+  discord(action:string,url:string,target:string,setId:string):Promise<{attachments:boolean,plans:boolean,deploy:boolean,last?:string,paused:boolean,failure?:string,failed:number,pending:number}|undefined>;
   deploymentSettings(): Promise<{ config?: import('./agent').AgentConfig; status?: import('./agent').AgentStatus; active: boolean; configFile: string }>;
   configureDeployment(config: import('./agent').AgentConfig): Promise<void>;
   applyRotationNow(setId: string,target: string): Promise<import('./deployment').DeploymentResult>;

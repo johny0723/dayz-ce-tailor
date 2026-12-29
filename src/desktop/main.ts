@@ -4,6 +4,8 @@ import { app, BrowserWindow, dialog, ipcMain, protocol, net, shell } from 'elect
 import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { configure,startSender } from '../core/discord';
+import { recoverReports } from '../core/activity';
 import { spawn,execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
@@ -183,6 +185,14 @@ async function createWindow() {
   register('analyze-type',async (typeId: string,set?: EconomySet) => current?.request('analyze-type',typeId,set));
   register('group-points',async (id: string) => current?.request('group-points',id));
   const configFile = path.join(app.getPath('userData'),'deployment','agent.json');
+  register('discord',async (action:string,url:string,target:string,setId:string)=>{
+    const project=openedProject;
+    if(!project)return;
+    const {config}=await settings();
+    const workspace=config&&bindingKey(config.project)===bindingKey(project)?config.workspace:path.join(path.dirname(configFile),'workspace-'+path.basename(setId));
+    if(action==='status')await recoverReports(project,workspace);
+    return configure(project,target||missionInput||project,workspace,action,url);
+  });
   async function settings() {
     let config: AgentConfig | undefined,status: AgentStatus | undefined;
     try { config = await readAgentConfig(configFile); } catch (error) { if ((error as NodeJS.ErrnoException).code!=='ENOENT' && !(error instanceof Error && error.message==='Brak konfiguracji automatu.')) throw error; }
@@ -300,6 +310,7 @@ async function createWindow() {
   else await window.loadURL('atlas://app/index.html');
 }
 app.whenReady().then(async () => {
+  startSender();
   const verifyIndex=process.argv.indexOf('--verify-mission');
   if(verifyIndex>=0){
     let verifier:Engine|undefined;

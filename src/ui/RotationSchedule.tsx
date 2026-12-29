@@ -53,19 +53,62 @@ export function RotationSchedule({set,location,dirty,save,onRename}:{onRename:(n
   const displayTime=(at:string)=>new Date(at).toLocaleString('pl-PL',{timeZone:savedZone||'Europe/Warsaw',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
   const next=live?status?.nextRotation:slot;
   const ready=!!(live && prepared && prepared.restartAt===next?.restartAt);
+  const [discord,setDiscord]=useState<Awaited<ReturnType<NonNullable<typeof window.atlas>['discord']>>>();
+  const webhook=useRef<HTMLInputElement>(null);
+  async function report(action:string){
+    const value=action==='connect'?webhook.current?.value??'':'';
+    if(action==='connect'&&webhook.current)webhook.current.value='';
+    try{
+      setDiscord(await window.atlas!.discord(action,value,target,set.id));
+      if(action==='test'){
+        void loadEvents();
+        setTimeout(()=>void report('status'),4500);
+      }
+    }
+    catch{setError('Sprawdź adres webhooka Discord i magazyn poświadczeń Windows.');}
+  }
+  useEffect(()=>{
+    if(!location.project)return;
+    void report('status');
+    const timer=setInterval(()=>void report('status'),15000);
+    return ()=>clearInterval(timer);
+  },[location.project,set.id]);
   const eventTime=(at:string)=>Number.isFinite(Date.parse(at))?displayTime(at):at;
   const last=events.find(event=>(event.kind==='manual'||event.kind==='scheduled') && event.target.toLowerCase().replaceAll('\\','/')===target.trim().toLowerCase().replaceAll('\\','/'));
   return <>
     <div className="view-title"><h1>Harmonogram rotacji</h1>
       <span className={'agent-state '+(live?health:'')}>{!settings?'Sprawdzanie…':active&&!own?'Działa automat innego projektu':healthLabels[health]}</span>
     </div>
+
     {error&&<div className="feedback error" role="alert">{error}</div>}{message&&<div className="feedback" role="status">{message}</div>}
-    <div className="schedule-layout"><form className="schedule-form" onSubmit={e=>{e.preventDefault();void run(async()=>{await savePlan();setMessage('Zapisano harmonogram.');});}}>
+    <div className="schedule-layout"><div className="schedule-left"><form className="schedule-form" onSubmit={e=>{e.preventDefault();void run(async()=>{await savePlan();setMessage('Zapisano harmonogram.');});}}>
       <section><div className="section-heading"><div><h2>Misja docelowa</h2></div></div><label>Folder misji<div className="folder-field"><input aria-label="Folder misji docelowej" value={target} disabled={locked} onChange={e=>edit(()=>setTarget(e.target.value))} placeholder="Wybierz folder z cfgeconomycore.xml"/><button type="button" disabled={locked} onClick={()=>void run(async()=>{const chosen=await window.atlas!.pickPath('folder');if(chosen)edit(()=>setTarget(chosen));})}>Wybierz folder</button></div></label><div className="configuration-name"><span>Konfiguracja</span><EditableTitle key={set.id} subject="konfiguracji" name={set.name} rename={onRename} disabled={locked}/></div><button type="button" disabled={working||active||!settings||!target.trim()} onClick={()=>void run(applyNow)}>Zastosuj teraz</button><p className="field-help">{active?'Zatrzymaj rotację przed ręcznym zapisem.':'Losuje warianty i zapisuje XML od razu. Serwer odczyta pliki przy starcie.'}</p></section>
       <section><div className="section-heading"><div><h2>Godziny restartów</h2><p>Restart serwera wykonuje zewnętrzny program.</p></div></div><label>Codzienne godziny<input aria-label="Godziny restartów" value={times} disabled={locked} onChange={e=>edit(()=>setTimes(e.target.value))} placeholder="00:00, 06:00, 12:00, 18:00"/></label><div className="form-two"><label>Wyprzedzenie zapisu<select aria-label="Wyprzedzenie zapisu" value={lead} disabled={locked} onChange={e=>edit(()=>setLead(Number(e.target.value)))}>{[1,2,3,5,10,15,30].map(n=><option key={n} value={n}>{n} min</option>)}</select></label><label>Strefa czasowa<input aria-label="Strefa czasowa" value={timezone} disabled={locked} onChange={e=>edit(()=>setTimezone(e.target.value))}/></label></div><button className="text-button" type="button" disabled={locked} onClick={()=>edit(()=>{const minute=Math.floor(Date.now()/60000)*60000;const f=new Intl.DateTimeFormat('en-GB',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});setTimes([3,6].map(n=>f.format(new Date(minute+n*60000))).join(', '));setLead(2);})}>Wstaw terminy za 3 i 6 min</button>{planError&&<p className="error-text" role="alert">{planError}</p>}</section>
       <section className="schedule-submit"><button type="submit" disabled={locked||!!planError}>Zapisz harmonogram</button><span>{changed?'Niezapisane zmiany':settings?.config&&own?'Harmonogram zapisany':'Uzupełnij folder i godziny'}</span></section>
       <details className="technical-details"><summary>Folder projektu i kopie XML</summary><dl><div><dt>Projekt</dt><dd>{location.project??'Wybierzesz przy pierwszym zapisie'}</dd></div><div><dt>Kopie i dziennik</dt><dd>{own?settings?.config?.workspace:'Tworzone automatycznie przy zapisie harmonogramu'}</dd></div></dl></details>
-    </form><aside className="schedule-status"><section className="next-write">
+        </form>
+    {location.project&&<section className="discord-panel">
+      <header>
+        <h2>Discord</h2>
+        <span className={'agent-state '+(!discord?'':discord.paused?'blocked':'running')}>
+          {!discord?'Odłączony':discord.paused?'Błąd dostępu · wysyłka wstrzymana':'Podłączony'}
+        </span>
+      </header>
+      <div className="folder-field">
+      <input type="password" autoComplete="off" ref={webhook} placeholder="Webhook Discord" aria-label="Webhook Discord"/>
+      <button onClick={()=>report('connect')}>{discord?'Zmień kanał':'Podłącz'}</button>
+      </div>
+      {discord&&<div className="discord-options">
+        <p>Ostatnia wysyłka {discord.last?eventTime(discord.last):'—'} · W kolejce {discord.pending}</p>
+        <label><input type="checkbox" checked={discord.plans} onChange={()=>report('plans')}/>Zmiany planu</label>
+        <label><input type="checkbox" checked={discord.deploy} onChange={()=>report('deploy')}/>Zapisy XML</label>
+        {discord.deploy&&<label><input type="checkbox" checked={discord.attachments} onChange={()=>report('attachments')}/>Dołącz zmienione pliki XML</label>}
+        <button disabled={discord.paused||discord.pending>0} onClick={()=>report('test')}>{discord.pending?'Oczekiwanie na wysyłkę…':'Wyślij test'}</button>
+        {!!discord.failed&&<button onClick={()=>report('retry')}>Ponów wysyłkę ({discord.failed})</button>}
+        {discord.failure&&<p role="alert" className="error-text">{discord.failure}</p>}
+      </div>}
+    </section>}
+    </div><aside className="schedule-status"><section className="next-write">
         <span>{live?(ready?'XML gotowy na restart':'Planowany zapis XML'):'Podgląd zapisu XML'}</span>
         <strong>{next?format(ready?next.restartAt:next.prepareAt):'—'}</strong>
         <p>{!next?(live?'Pobieranie terminu…':'Sprawdź godziny restartów.'):ready?timezone:`Restart ${format(next.restartAt)} · ${timezone}`}</p>
