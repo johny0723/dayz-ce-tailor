@@ -36,4 +36,10 @@ npm start
 
 Projekt rozwija [johny0723](https://github.com/johny0723). Błędy i propozycje zmian zgłaszaj w [GitHub Issues](https://github.com/johny0723/dayz-ce-tailor/issues).
 
-Autor nie określił licencji kodu aplikacji. Mapy referencyjne Bohemia Interactive są objęte [licencją ADPL-SA](public/cetool/ATTRIBUTION.txt).
+### 🤖 AI Slop License™ — edycja Czarnoruś
+
+Kod na [licencji MIT](LICENSE). Możesz go używać, przerabiać i sprzedawać, zachowując informację o prawach autorskich i treść licencji w kopiach lub istotnych częściach kodu.
+
+> Jeśli po restarcie cały serwer znajdzie tylko lewe kalosze, AI twierdzi, że u niego działa.
+
+Mapy referencyjne Bohemia Interactive są objęte [licencją ADPL-SA](public/cetool/ATTRIBUTION.txt).
