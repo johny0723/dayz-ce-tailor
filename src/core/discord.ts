@@ -223,7 +223,7 @@ export async function deliver(request=fetch,read=vault){
     failure='Discord HTTP '+status;
     if(status===429)delay=1000*(Number(response.headers.get('retry-after')??(await response.json()).retry_after)||5);
     else await response.body?.cancel();
-  }catch{ /* Never expose request diagnostics. */ }
+  }catch{ /* Never expose request diagnostics! */ }
   const outcome=transaction(db=>{
     const c=channel(db,job.mission)!;
     if(c.credential!==job.channel.credential)return;
