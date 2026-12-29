@@ -2,19 +2,38 @@
 
 # CE Tailor
 
-Narzędzie dla administratorów serwerów DayZ do rotacji lootu przed restartami.
+CE Tailor pozwala administratorom serwerów DayZ zmieniać warianty lootu przed restartami bez ręcznego edytowania XML. Ustalasz wspólną pulę przedmiotów, a aplikacja rozdziela ją między wybrane warianty.
 
-**Windows x64** · [Pobierz instalator](https://github.com/johny0723/dayz-ce-tailor/releases/latest) · [Poradnik](docs/GUIDE.md)
+**Windows x64** · [Pobierz najnowszą wersję](https://github.com/johny0723/dayz-ce-tailor/releases/latest) · [Poradnik](docs/GUIDE.md)
 
-## Co potrafi
+## Możliwości
 
-- Wczytuje klasy z misji i proponuje rodziny na podstawie nazw przedmiotów.
-- Dzieli wspólne wartości `nominal` i `min` równo lub losowo między warianty. Może też wybrać jeden wariant losowo lub na stałe.
-- Pozwala wykluczać warianty i sprawdzać wynik losowania bez zmiany plików misji.
-- Zapisuje XML według harmonogramu, tworzy kopie zapasowe i prowadzi historię rotacji.
+- **Rodziny przedmiotów** — wyszukuj klasy, korzystaj z proponowanych grup lub twórz własne.
+- **Rotacja** — rozdzielaj `nominal` i `min` równo lub losowo. Możesz też wybrać jeden wariant na stałe albo losować go przed restartem.
+- **Podgląd** — wykluczaj warianty i sprawdzaj wyniki kolejnych losowań bez zapisywania zmian w misji.
+- **Harmonogram** — zaplanuj zapis XML przed restartami, przeglądaj historię rotacji i kopie zapasowe.
 
-## Jak działa
+## Instalacja i pierwszy start
 
-Otwórz misję, wybierz rodziny przedmiotów i ustaw reguły podziału. Sprawdź podgląd i ustaw harmonogram. Przed restartem automat przeliczy wartości i zapisze je w misji.
+1. Pobierz instalator EXE z [GitHub Releases](https://github.com/johny0723/dayz-ce-tailor/releases/latest) i zainstaluj aplikację na komputerze z dostępem do misji.
+2. Wybierz **Projekt → Nowy projekt z misji**, wskaż folder misji i ustaw reguły rotacji.
+3. Sprawdź podgląd. W **Harmonogramie rotacji** ustaw godziny restartów, strefę czasową i wyprzedzenie zapisu.
+4. Kliknij **Uruchom rotację**. Możesz zamknąć okno aplikacji. Komputer i proces rotacji muszą działać w chwili zapisu.
 
-**Aktualizacje od wersji 0.2.9** · Wybierz **Projekt → Check updates**. Pobieranie i instalacja wymagają osobnych potwierdzeń.
+**Aktualizacje** sprawdzisz ręcznie przez **Projekt → Check updates**. Pobieranie i instalację zatwierdzasz osobno.
+
+## Uruchomienie ze źródeł
+
+Na Windows x64 z Node.js 24 i npm wykonaj w katalogu projektu:
+
+```powershell
+npm ci
+npm run build
+npm start
+```
+
+## Kontakt i licencja
+
+Projekt rozwija [johny0723](https://github.com/johny0723). Błędy i propozycje zmian zgłaszaj w [GitHub Issues](https://github.com/johny0723/dayz-ce-tailor/issues).
+
+Autor nie określił licencji kodu aplikacji. Mapy referencyjne Bohemia Interactive są objęte [licencją ADPL-SA](public/cetool/ATTRIBUTION.txt).
