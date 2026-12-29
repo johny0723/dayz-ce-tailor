@@ -101,6 +101,7 @@ test('rotation refuses late writes and foreign target changes without overwritin
 test('a failed attempt freezes the draw across project edits and selects the set at restart, not preparation time',()=>setup(async config=>{
   const {snapshot,state}=await openProject(config.project);
   state.sets.push({...state.sets[0],id:'future',name:'Future set',pools:[{...pool,nominal:3}]});
+  state.schedule.timezone = plan.timezone;
   state.schedule.windows=[{id:'later',setId:'future',days:[2],start:'06:00',end:'07:00',priority:1}];
   await saveProject(config.project,snapshot,state);
   const file=path.join(config.target,'db/types.xml'),original=await readFile(file);

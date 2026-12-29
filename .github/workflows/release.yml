@@ -39,7 +39,12 @@ jobs:
         env:
           BUMP: ${{ inputs.bump }}
         run: npm version $env:BUMP --no-git-tag-version
-      - run: npm test
+      - name: Run tests
+        run: |
+          # Avoid short 8.3 paths when comparing the test executable with Win32_Process.
+          $env:TEMP = $env:RUNNER_TEMP
+          $env:TMP = $env:RUNNER_TEMP
+          npm test
       - run: npm run dist
       - name: Verify installer and update metadata
         run: |
