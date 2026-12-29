@@ -87,14 +87,11 @@ Test desktopowy uruchamia ukryty Electron z osobnym profilem. Sprawdza pierwszy 
 
 ## Publikacja wydania
 
-Na Windows z zalogowanym GitHub CLI i prawami zapisu do repozytorium wykonaj po testach:
+1. Wyślij zmiany na `main` i otwórz [Actions → Release CE Tailor](https://github.com/johny0723/dayz-ce-tailor/actions/workflows/release.yml).
+2. Kliknij **Run workflow**, zostaw `main` i wybierz **patch** dla poprawki, **minor** dla nowej funkcji lub **major** dla dużej zmiany.
+3. Kliknij **Run workflow**. Opcja **Test the build without publishing** pozwala sprawdzić kompilację bez publikacji.
 
-```powershell
-npm version patch --no-git-tag-version
-npm run release
-```
-
-Skrypt buduje instalator z lokalnych plików i publikuje EXE, mapę bloków oraz `latest.yml`. Zmiany kodu i numeru wersji wymagają osobnego commita.
+GitHub podnosi numer wersji, uruchamia testy, buduje instalator i publikuje wydanie z plikami aktualizacji. Po publikacji wykonaj `git pull --ff-only`, żeby pobrać nowy numer wersji.
 
 ## Autorzy zasobów
 
